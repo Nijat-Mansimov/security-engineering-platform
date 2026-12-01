@@ -1,0 +1,5 @@
+DeviceProcessEvents
+| where FileName =~ "rclone.exe"
+| summarize arg_max(TimeGenerated, *) by DeviceName
+| project-rename Host = DeviceName
+| project Host, ProcessCommandLine

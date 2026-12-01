@@ -1,0 +1,5 @@
+DeviceProcessEvents
+| where TimeGenerated > ago(7d)
+| where FileName =~ "certutil.exe" and ProcessCommandLine contains "urlcache"
+| summarize arg_max(TimeGenerated, *) by DeviceName
+| take 20

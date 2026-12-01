@@ -1,0 +1,1 @@
+tag=process tag=report process_name IN ("cmd.exe", "powershell.exe") NOT parent_process_name="explorer.exe" | where match(process, "IEX")

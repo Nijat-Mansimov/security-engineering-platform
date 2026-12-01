@@ -1,0 +1,7 @@
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where FileName =~ "psexec.exe"
+| summarize hosts = array_length(make_set(DeviceName)), runs = count() by InitiatingProcessAccountName
+| where hosts > 5
+| sort by hosts desc
+| take 50

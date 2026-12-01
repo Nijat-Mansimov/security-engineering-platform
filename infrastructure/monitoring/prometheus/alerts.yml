@@ -1,0 +1,51 @@
+# Alert rules (ADR-0020). Every alert links to a runbook section in
+# docs/runbooks/operations.md.
+groups:
+  - name: sep-availability
+    rules:
+      - alert: SepTargetDown
+        expr: up{job=~"sep-.*"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: '{{ $labels.job }} is not reachable'
+          runbook: docs/runbooks/operations.md#service-down
+      - alert: SepHighErrorRate
+        expr: |
+          sum by (service) (rate(sep_http_request_duration_seconds_count{status_class="5xx"}[5m]))
+            / sum by (service) (rate(sep_http_request_duration_seconds_count[5m])) > 0.02
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: '{{ $labels.service }}: more than 2% of requests fail with 5xx'
+          runbook: docs/runbooks/operations.md#high-error-rate
+      - alert: SepSlowRequests
+        expr: |
+          histogram_quantile(0.95, sum by (service, le) (rate(sep_http_request_duration_seconds_bucket[5m]))) > 1
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: '{{ $labels.service }}: p95 latency above 1 s'
+          runbook: docs/runbooks/operations.md#latency
+  - name: sep-jobs
+    rules:
+      - alert: SepQueueBacklog
+        expr: sep_queue_jobs{state="waiting"} > 500
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: 'Queue {{ $labels.queue }} has a backlog of {{ $value }} jobs'
+          runbook: docs/runbooks/operations.md#queue-backlog
+      - alert: SepJobFailures
+        expr: sum by (queue) (increase(sep_jobs_total{outcome="failed"}[15m])) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: 'Queue {{ $labels.queue }}: {{ $value }} jobs failed permanently in 15 min'
+          runbook: docs/runbooks/operations.md#job-failures
+      - alert: SepProcessMemoryHigh
+        expr: sep_process_resident_memory_bytes > 1.5e9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: '{{ $labels.service }} uses more than 1.5 GB RSS'
+          runbook: docs/runbooks/operations.md#resources

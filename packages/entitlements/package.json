@@ -1,0 +1,29 @@
+{
+  "name": "@sep/entitlements",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Effective entitlement resolution and usage metering (ADR-0017)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "clean": "rm -rf dist coverage"
+  },
+  "dependencies": {
+    "@sep/database": "0.1.0",
+    "@sep/shared-types": "0.1.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testRegex": ".*\\.spec\\.ts$"
+  }
+}

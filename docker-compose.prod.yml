@@ -1,0 +1,75 @@
+# Single-host production overlay (ADR-0021). For multi-host/HA use the
+# Terraform reference (infrastructure/terraform/aws).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml -f docker-compose.prod.yml \
+#     --env-file .env.production up -d --wait api worker converter connector-gateway forgejo opensearch
+#
+# What changes versus development:
+#   - NODE_ENV=production: the services refuse unsafe settings at start-up
+#     (plain-HTTP OIDC, outbound HTTP, private outbound hosts, password grants
+#     for the IdP admin, plaintext PostgreSQL/Redis without TLS);
+#   - the dev Keycloak is not started — an external IdP (HTTPS) is required;
+#   - data stores publish no host ports; only the API (behind your TLS reverse
+#     proxy / load balancer) and the connector gateway (mTLS) are reachable;
+#   - Swagger and diagnostics are off; images are pinned by tag;
+#   - traces sampled at 10 %, metrics ports stay internal.
+x-prod-node: &prod-node
+  NODE_ENV: production
+  LOG_LEVEL: info
+  OUTBOUND_ALLOW_HTTP: 'false'
+  OUTBOUND_ALLOWED_PRIVATE_HOSTS: ''
+  OTEL_TRACES_SAMPLE_RATIO: ${OTEL_TRACES_SAMPLE_RATIO:-0.1}
+
+services:
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  opensearch:
+    ports: !reset []
+  forgejo:
+    ports: !reset []
+
+  api:
+    image: ${SEP_IMAGE_REGISTRY:-sep}/api:${SEP_IMAGE_TAG:?SEP_IMAGE_TAG is required (immutable tag)}
+    ports: !override
+      - '127.0.0.1:${API_PORT:-13000}:3000'
+    environment:
+      <<: *prod-node
+      TRUST_PROXY: 'true'
+      SWAGGER_ENABLED: 'false'
+      DIAGNOSTICS_ENABLED: 'false'
+      OIDC_ISSUER: ${OIDC_ISSUER:?OIDC_ISSUER (https) is required}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:?OIDC_AUDIENCE is required}
+      OIDC_JWKS_URI: ${OIDC_JWKS_URI:-}
+      PLATFORM_PUBLIC_URL: ${PLATFORM_PUBLIC_URL:?PLATFORM_PUBLIC_URL (https) is required}
+      GIT_HTTP_PUBLIC_URL: ${GIT_HTTP_PUBLIC_URL:?GIT_HTTP_PUBLIC_URL is required}
+      IDP_ADMIN_URL: ${IDP_ADMIN_URL:-}
+      IDP_ADMIN_CLIENT_ID: ${IDP_ADMIN_CLIENT_ID:-sep-admin}
+      IDP_ADMIN_CLIENT_SECRET: ${IDP_ADMIN_CLIENT_SECRET:-}
+      IDP_ADMIN_USERNAME: ''
+      IDP_ADMIN_PASSWORD: ''
+      KEK_PROVIDER: ${KEK_PROVIDER:-local}
+      AWS_KMS_KEYS: ${AWS_KMS_KEYS:-}
+      AWS_REGION: ${AWS_REGION:-}
+
+  worker:
+    image: ${SEP_IMAGE_REGISTRY:-sep}/worker:${SEP_IMAGE_TAG:?SEP_IMAGE_TAG is required}
+    environment:
+      <<: *prod-node
+      KEK_PROVIDER: ${KEK_PROVIDER:-local}
+      AWS_KMS_KEYS: ${AWS_KMS_KEYS:-}
+      AWS_REGION: ${AWS_REGION:-}
+
+  connector-gateway:
+    image: ${SEP_IMAGE_REGISTRY:-sep}/connector-gateway:${SEP_IMAGE_TAG:?SEP_IMAGE_TAG is required}
+    environment:
+      <<: *prod-node
+
+  converter:
+    image: ${SEP_IMAGE_REGISTRY:-sep}/converter:${SEP_IMAGE_TAG:?SEP_IMAGE_TAG is required}
+    environment:
+      CONVERTER_DOCS_ENABLED: 'false'
+
+  migrate:
+    image: ${SEP_IMAGE_REGISTRY:-sep}/migrate:${SEP_IMAGE_TAG:?SEP_IMAGE_TAG is required}

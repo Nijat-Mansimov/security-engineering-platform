@@ -1,0 +1,31 @@
+{
+  "name": "@sep/integrations",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Default provider registry: all built-in integration adapters",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "clean": "rm -rf dist coverage"
+  },
+  "dependencies": {
+    "@sep/integration-cortex-xsiam": "0.1.0",
+    "@sep/integration-sdk": "0.1.0",
+    "@sep/integration-splunk": "0.1.0",
+    "zod": "4.6.7"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testRegex": ".*\\.spec\\.ts$"
+  }
+}

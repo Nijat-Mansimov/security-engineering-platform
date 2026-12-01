@@ -1,0 +1,31 @@
+{
+  "name": "@sep/forgejo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forgejo adapter: typed API client, account provisioning and repository access synchronisation",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "clean": "rm -rf dist coverage"
+  },
+  "dependencies": {
+    "@sep/crypto": "0.1.0",
+    "@sep/database": "0.1.0",
+    "@sep/detection": "0.1.0",
+    "@sep/shared-types": "0.1.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testRegex": ".*\\.spec\\.ts$"
+  }
+}

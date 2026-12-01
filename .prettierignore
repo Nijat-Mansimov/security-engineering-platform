@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.venv
+package-lock.json
+database/migrations
+**/*.py
+apps/web

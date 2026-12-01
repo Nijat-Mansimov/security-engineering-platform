@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - /etc/prometheus/alerts.yml
+scrape_configs:
+  - job_name: sep-api
+    static_configs: [{ targets: ['api:9464'] }]
+  - job_name: sep-connector-gateway
+    static_configs: [{ targets: ['connector-gateway:9464'] }]
+  - job_name: sep-worker
+    static_configs: [{ targets: ['worker:9465'] }]
+  - job_name: sep-converter
+    static_configs: [{ targets: ['converter:9466'] }]

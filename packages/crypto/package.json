@@ -1,0 +1,28 @@
+{
+  "name": "@sep/crypto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Secret encryption at rest and opaque token primitives",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "clean": "rm -rf dist coverage"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testRegex": ".*\\.spec\\.ts$"
+  },
+  "dependencies": {
+    "@aws-sdk/client-kms": "3.1164.0"
+  }
+}

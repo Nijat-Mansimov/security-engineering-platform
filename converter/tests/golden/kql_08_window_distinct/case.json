@@ -1,0 +1,46 @@
+{
+  "description": "ago() window and distinct",
+  "source": "microsoft-sentinel:kql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.lossy_mapping"
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    }
+  }
+}

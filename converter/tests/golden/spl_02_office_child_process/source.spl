@@ -1,0 +1,1 @@
+tag=process tag=report parent_process_name IN ("winword.exe", "excel.exe", "powerpnt.exe") process_name IN ("cmd.exe", "powershell.exe", "wscript.exe", "mshta.exe") | table _time, dest, parent_process_name, process_name, process

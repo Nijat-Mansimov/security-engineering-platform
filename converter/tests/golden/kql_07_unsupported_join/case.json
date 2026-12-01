@@ -1,0 +1,40 @@
+{
+  "description": "join is not supported",
+  "source": "microsoft-sentinel:kql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.kql.operator"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.kql.operator"
+      },
+      "best_effort": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.kql.operator"
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.kql.operator"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.kql.operator"
+      },
+      "best_effort": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.kql.operator"
+      }
+    }
+  }
+}

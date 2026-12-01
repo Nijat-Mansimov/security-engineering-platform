@@ -1,0 +1,6 @@
+config case_sensitive = true
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and action_process_image_path = "C:\Users\*" and lowercase(action_process_image_name) = "*.scr"
+| alter Summary = concat(agent_hostname, ":", lowercase(action_process_image_name))
+| fields Summary, action_process_image_command_line
+| limit 100

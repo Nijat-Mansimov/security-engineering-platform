@@ -1,0 +1,57 @@
+{
+  "description": "dcount() is an estimate; converting to exact counts is reported",
+  "source": "microsoft-sentinel:kql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "semantics.exact_distinct_count"
+        ]
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "semantics.exact_distinct_count"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "semantics.exact_distinct_count"
+        ]
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.field_unmapped"
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.field_passthrough",
+          "semantics.exact_distinct_count"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.field_passthrough",
+          "semantics.exact_distinct_count"
+        ]
+      }
+    }
+  }
+}

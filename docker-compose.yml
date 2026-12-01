@@ -1,0 +1,608 @@
+# Local development stack for the Security Engineering Platform (Phase 0).
+#
+#   make env   # generate .env with random secrets (once)
+#   make up    # build and start everything, wait until healthy
+#
+# All published ports bind to 127.0.0.1 only. Secrets come from .env, which is
+# git-ignored; missing secrets make Compose fail fast (${VAR:?...}).
+
+name: sep
+
+x-hardening: &hardening
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  tmpfs:
+    - /tmp
+
+x-node-runtime-env: &node-runtime-env
+  NODE_ENV: ${NODE_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgresql://sep_app:${SEP_APP_PASSWORD:?SEP_APP_PASSWORD is required — run make env}@postgres:5432/${POSTGRES_DB:-sep}?schema=public
+  REDIS_HOST: redis
+  REDIS_PORT: '6379'
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required — run make env}
+  FORGEJO_URL: http://forgejo:3000
+  FORGEJO_ADMIN_USERNAME: sep-platform
+  FORGEJO_ADMIN_PASSWORD: ${FORGEJO_ADMIN_PASSWORD:?FORGEJO_ADMIN_PASSWORD is required — run make env}
+  SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?SECRETS_ENCRYPTION_KEY is required — run make env}
+  OPENSEARCH_URL: http://opensearch:9200
+  OPENSEARCH_USERNAME: sep_app
+  OPENSEARCH_PASSWORD: ${OPENSEARCH_APP_PASSWORD:?OPENSEARCH_APP_PASSWORD is required — run make env}
+  CONVERTER_URL: http://converter:8000
+  CONVERTER_SERVICE_SECRET: ${CONVERTER_SERVICE_SECRET:?CONVERTER_SERVICE_SECRET is required — run make env}
+  CREDENTIALS_KEKS: ${CREDENTIALS_KEKS:?CREDENTIALS_KEKS is required — run make env}
+  # Observability (ADR-0020): tracing only when an OTLP endpoint is set (make up-observability).
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_TRACES_SAMPLE_RATIO: ${OTEL_TRACES_SAMPLE_RATIO:-0.1}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-20}
+  # Local development only (rejected at start-up when NODE_ENV=production).
+  OUTBOUND_ALLOW_HTTP: ${OUTBOUND_ALLOW_HTTP:-false}
+  OUTBOUND_ALLOWED_PRIVATE_HOSTS: ${OUTBOUND_ALLOWED_PRIVATE_HOSTS:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sep}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-sep_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD is required — run make env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      SEP_MIGRATOR_PASSWORD: ${SEP_MIGRATOR_PASSWORD:?SEP_MIGRATOR_PASSWORD is required — run make env}
+      SEP_APP_PASSWORD: ${SEP_APP_PASSWORD:?SEP_APP_PASSWORD is required — run make env}
+      FORGEJO_DB_PASSWORD: ${FORGEJO_DB_PASSWORD:?FORGEJO_DB_PASSWORD is required — run make env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-15432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # noeviction is required by BullMQ (jobs must never be evicted).
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory-policy noeviction
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required — run make env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-16379}:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+      target: migrate
+    image: sep/migrate:dev
+    restart: 'no'
+    <<: *hardening
+    environment:
+      DATABASE_URL: postgresql://sep_migrator:${SEP_MIGRATOR_PASSWORD}@postgres:5432/${POSTGRES_DB:-sep}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+      target: api
+    image: sep/api:dev
+    restart: unless-stopped
+    <<: *hardening
+    environment:
+      <<: *node-runtime-env
+      PORT: '3000'
+      METRICS_PORT: '9464'
+      OTEL_SERVICE_NAME: sep-api
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      DIAGNOSTICS_ENABLED: ${DIAGNOSTICS_ENABLED:-false}
+      DIAGNOSTICS_TOKEN: ${DIAGNOSTICS_TOKEN:-}
+      # Tokens carry the public issuer URL; keys are fetched over the internal network.
+      # Must equal Keycloak's public URL (KEYCLOAK_PUBLIC_URL) + /realms/sep.
+      OIDC_ISSUER: ${KEYCLOAK_PUBLIC_URL:-http://localhost:${KEYCLOAK_PORT:-18080}}/realms/sep
+      OIDC_JWKS_URI: http://keycloak:8080/realms/sep/protocol/openid-connect/certs
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-sep-api}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-300}
+      FORGEJO_WEBHOOK_SECRET: ${FORGEJO_WEBHOOK_SECRET:?FORGEJO_WEBHOOK_SECRET is required — run make env}
+      PLATFORM_INTERNAL_URL: http://api:3000
+      GIT_HTTP_PUBLIC_URL: http://localhost:${API_PORT:-13000}/git
+      GIT_SSH_HOST: localhost
+      GIT_SSH_PORT: ${FORGEJO_SSH_PORT:-12222}
+      CONNECTOR_GATEWAY_PUBLIC_URL: https://localhost:${CONNECTOR_GATEWAY_PORT:-18443}
+      PLATFORM_PUBLIC_URL: http://localhost:${API_PORT:-13000}
+      # Commercial layer (ADR-0017). Local stack: signed-webhook billing bridge format.
+      BILLING_PROVIDER: ${BILLING_PROVIDER:-signed-webhook}
+      BILLING_WEBHOOK_SECRET: ${BILLING_WEBHOOK_SECRET:?BILLING_WEBHOOK_SECRET is required — run make env}
+      BILLING_CHECKOUT_URL_TEMPLATE: ${BILLING_CHECKOUT_URL_TEMPLATE:-https://billing.example.test/checkout?ref={reference}&plan={plan}}
+      # IdP administration for SSO/SCIM/sessions (ADR-0018). Dev: Keycloak master admin;
+      # production: a confidential client (IDP_ADMIN_CLIENT_ID/SECRET).
+      IDP_ADMIN_URL: http://keycloak:8080
+      IDP_ADMIN_REALM: sep
+      IDP_ADMIN_USERNAME: admin
+      IDP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - '127.0.0.1:${API_PORT:-13000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      forgejo-init:
+        condition: service_completed_successfully
+      opensearch-init:
+        condition: service_completed_successfully
+      converter:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/v1/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+      target: worker
+    image: sep/worker:dev
+    restart: unless-stopped
+    <<: *hardening
+    environment:
+      <<: *node-runtime-env
+      HEALTH_PORT: '3001'
+      METRICS_PORT: '9465'
+      OTEL_SERVICE_NAME: sep-worker
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-5}
+    # Health endpoint is internal only (no published port).
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      forgejo-init:
+        condition: service_completed_successfully
+      opensearch-init:
+        condition: service_completed_successfully
+      converter:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Connector gateway (ADR-0016): mTLS endpoint for connector agents. TLS
+  # terminates in this container (client certificates must reach it).
+  connector-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+      target: connector-gateway
+    image: sep/connector-gateway:dev
+    restart: unless-stopped
+    <<: *hardening
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgresql://sep_app:${SEP_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-sep}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      CONNECTOR_CA_CERT: ${CONNECTOR_CA_CERT:?CONNECTOR_CA_CERT is required — run make env}
+      CONNECTOR_CA_KEY: ${CONNECTOR_CA_KEY:?CONNECTOR_CA_KEY is required — run make env}
+      CONNECTOR_GATEWAY_HOSTNAMES: ${CONNECTOR_GATEWAY_HOSTNAMES:-connector-gateway,localhost}
+      CONNECTOR_UPDATE_MANIFEST: ${CONNECTOR_UPDATE_MANIFEST:-}
+      METRICS_PORT: '9464'
+      OTEL_SERVICE_NAME: sep-connector-gateway
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports:
+      - '127.0.0.1:${CONNECTOR_GATEWAY_PORT:-18443}:8443'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('https').get({host:'127.0.0.1',port:8443,path:'/connector/v1/health',rejectUnauthorized:false},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Contract stub of the Splunk / Cortex XSIAM APIs and a webhook sink for
+  # integration tests (profile "testing"). Never part of a real deployment.
+  fake-siem:
+    image: node:24-bookworm-slim
+    profiles: ['testing']
+    restart: unless-stopped
+    <<: *hardening
+    command: ['node', '/stub/server.mjs']
+    volumes:
+      - ./tests/fixtures/fake-siem:/stub:ro
+    ports:
+      - '127.0.0.1:${FAKE_SIEM_PORT:-18088}:8088'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8088/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Second Forgejo for dedicated-instance tests (ADR-0019, profile "testing").
+  forgejo-dedicated:
+    image: codeberg.org/forgejo/forgejo:14.0.5-rootless
+    profiles: ['testing']
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__security__INSTALL_LOCK: 'true'
+      FORGEJO__server__DOMAIN: forgejo-dedicated
+      FORGEJO__server__ROOT_URL: http://forgejo-dedicated:3000/
+      FORGEJO__git__PULL_REQUEST_PUSH_MESSAGE: 'false'
+      FORGEJO__server__HTTP_PORT: '3000'
+      FORGEJO__server__START_SSH_SERVER: 'false'
+      FORGEJO__server__DISABLE_SSH: 'true'
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__repository__DEFAULT_PRIVATE: private
+      FORGEJO__repository__DEFAULT_BRANCH: main
+      FORGEJO__webhook__ALLOWED_HOST_LIST: api
+      FORGEJO__log__LEVEL: Warn
+    volumes:
+      - forgejo-dedicated-data:/var/lib/gitea
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/healthz']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  forgejo-dedicated-init:
+    image: codeberg.org/forgejo/forgejo:14.0.5-rootless
+    profiles: ['testing']
+    restart: 'no'
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >-
+        forgejo admin user list --admin | grep -q ' sep-dedicated ' ||
+        forgejo admin user create --admin --username sep-dedicated
+        --email sep-dedicated@forgejo.internal --password "$$FORGEJO_DEDICATED_ADMIN_PASSWORD" --must-change-password=false
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO_DEDICATED_ADMIN_PASSWORD: ${FORGEJO_DEDICATED_ADMIN_PASSWORD:?FORGEJO_DEDICATED_ADMIN_PASSWORD is required — run make env}
+    volumes:
+      - forgejo-dedicated-data:/var/lib/gitea
+    depends_on:
+      forgejo-dedicated:
+        condition: service_healthy
+
+  # Connector agent (ADR-0016), profile "connector": runs inside customer
+  # networks; here only for end-to-end tests (`docker compose run`).
+  connector-agent:
+    build:
+      context: apps/connector-agent
+    image: sep/connector-agent:dev
+    profiles: ['connector']
+    restart: 'no'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      SEP_GATEWAY_URL: https://connector-gateway:8443
+      SEP_GATEWAY_CA_PEM_B64: ${CONNECTOR_CA_CERT}
+      SEP_POLL_INTERVAL_SECONDS: '2'
+    volumes:
+      - connector-agent-state:/var/lib/sep-connector
+
+  # Local development identity provider (ADR-0010). Not used in production.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.7
+    restart: unless-stopped
+    command: ['start-dev', '--import-realm']
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD is required — run make env}
+      # Issuer seen by browsers and the host; the API reaches keycloak:8080 for keys.
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:${KEYCLOAK_PORT:-18080}}
+      # The admin console stays on the local port even when the public URL is the
+      # web app's proxy (LAN access, see docs/runbooks/local-development.md).
+      KC_HOSTNAME_ADMIN: http://localhost:${KEYCLOAK_PORT:-18080}
+      KC_HEALTH_ENABLED: 'true'
+      KC_LOG_LEVEL: warn
+    volumes:
+      - ./infrastructure/keycloak/realm-sep-dev.json:/opt/keycloak/data/import/realm-sep-dev.json:ro
+      - ./infrastructure/keycloak/themes/sep:/opt/keycloak/themes/sep:ro
+      - keycloak-data:/opt/keycloak/data
+    ports:
+      - '127.0.0.1:${KEYCLOAK_PORT:-18080}:8080'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Git hosting (ADR-0008, ADR-0012). Internal only: its web UI and API are
+  # never published. Users reach Git through the API's git gateway (HTTPS) or
+  # Forgejo's built-in SSH server (keys managed through the platform API).
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:14.0.5-rootless
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment: &forgejo-env
+      FORGEJO__database__DB_TYPE: postgres
+      FORGEJO__database__HOST: postgres:5432
+      FORGEJO__database__NAME: forgejo
+      FORGEJO__database__USER: forgejo
+      FORGEJO__database__PASSWD: ${FORGEJO_DB_PASSWORD}
+      FORGEJO__security__INSTALL_LOCK: 'true'
+      FORGEJO__security__PASSWORD_HASH_ALGO: argon2
+      FORGEJO__server__DOMAIN: forgejo
+      FORGEJO__server__ROOT_URL: http://forgejo:3000/
+      # Forgejo's own UI is not exposed: no 'create a pull request' links (with the
+      # internal hostname) in git push output.
+      FORGEJO__git__PULL_REQUEST_PUSH_MESSAGE: 'false'
+      FORGEJO__server__HTTP_PORT: '3000'
+      FORGEJO__server__START_SSH_SERVER: 'true'
+      FORGEJO__server__SSH_DOMAIN: localhost
+      FORGEJO__server__SSH_LISTEN_PORT: '2222'
+      FORGEJO__server__SSH_PORT: ${FORGEJO_SSH_PORT:-12222}
+      FORGEJO__server__LANDING_PAGE: login
+      FORGEJO__service__DISABLE_REGISTRATION: 'true'
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: 'false'
+      FORGEJO__service__DEFAULT_ALLOW_CREATE_ORGANIZATION: 'false'
+      FORGEJO__service__ENABLE_NOTIFY_MAIL: 'false'
+      FORGEJO__admin__DISABLE_REGULAR_ORG_CREATION: 'true'
+      FORGEJO__repository__DEFAULT_PRIVATE: private
+      FORGEJO__repository__DEFAULT_BRANCH: main
+      FORGEJO__repository__ENABLE_PUSH_CREATE_USER: 'false'
+      FORGEJO__repository__ENABLE_PUSH_CREATE_ORG: 'false'
+      FORGEJO__webhook__ALLOWED_HOST_LIST: api
+      FORGEJO__webhook__DELIVER_TIMEOUT: '5'
+      FORGEJO__api__ENABLE_SWAGGER: 'false'
+      FORGEJO__mailer__ENABLED: 'false'
+      FORGEJO__log__LEVEL: Warn
+      FORGEJO__cron__ENABLED: 'true'
+    volumes:
+      - forgejo-data:/var/lib/gitea
+    ports:
+      - '127.0.0.1:${FORGEJO_SSH_PORT:-12222}:2222'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/healthz']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # One-shot: creates the platform service account (Forgejo administrator)
+  # that owns all organizations and repositories. Idempotent.
+  forgejo-init:
+    image: codeberg.org/forgejo/forgejo:14.0.5-rootless
+    restart: 'no'
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >-
+        forgejo admin user list --admin | grep -q ' sep-platform ' ||
+        forgejo admin user create --admin --username sep-platform
+        --email sep-platform@forgejo.internal --password "$$FORGEJO_ADMIN_PASSWORD" --must-change-password=false
+    environment:
+      FORGEJO_ADMIN_PASSWORD: ${FORGEJO_ADMIN_PASSWORD:?FORGEJO_ADMIN_PASSWORD is required — run make env}
+    volumes:
+      - forgejo-data:/var/lib/gitea
+    depends_on:
+      forgejo:
+        condition: service_healthy
+
+  # Rule search (ADR-0013). Internal only. Security plugin enabled (auth +
+  # transport TLS); HTTP TLS is terminated off in local development only.
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:?OPENSEARCH_ADMIN_PASSWORD is required — run make env}
+      plugins.security.ssl.http.enabled: 'false'
+      bootstrap.memory_lock: 'false'
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS -u "admin:$$OPENSEARCH_INITIAL_ADMIN_PASSWORD" http://localhost:9200/_cluster/health?wait_for_status=yellow\&timeout=5s >/dev/null
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+
+  # One-shot: least-privilege account for the platform (only sep-rules-* indices).
+  opensearch-init:
+    image: opensearchproject/opensearch:2.19.3
+    restart: 'no'
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ['/bin/bash', '-c']
+    environment:
+      ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD}
+      APP_PASSWORD: ${OPENSEARCH_APP_PASSWORD}
+    command:
+      - |
+        set -euo pipefail
+        api() { curl -fsS -u "admin:$$ADMIN_PASSWORD" -H 'content-type: application/json' -X "$$1" "http://opensearch:9200/_plugins/_security/api/$$2" -d "$$3" >/dev/null; }
+        api PUT roles/sep_search '{"cluster_permissions":["cluster_monitor","indices:data/read/scroll*"],"index_permissions":[{"index_patterns":["sep-rules-*"],"allowed_actions":["indices_all"]}]}'
+        api PUT internalusers/sep_app "{\"password\":\"$$APP_PASSWORD\",\"backend_roles\":[]}"
+        api PUT rolesmapping/sep_search '{"users":["sep_app"]}'
+        echo "OpenSearch: sep_app ready"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  converter:
+    build:
+      context: .
+      dockerfile: apps/converter/Dockerfile
+    image: sep/converter:dev
+    restart: unless-stopped
+    <<: *hardening
+    environment:
+      CONVERTER_ENVIRONMENT: ${CONVERTER_ENVIRONMENT:-development}
+      CONVERTER_LOG_LEVEL: ${CONVERTER_LOG_LEVEL:-INFO}
+      CONVERTER_DOCS_ENABLED: ${CONVERTER_DOCS_ENABLED:-false}
+      CONVERTER_SERVICE_SECRET: ${CONVERTER_SERVICE_SECRET:?CONVERTER_SERVICE_SECRET is required — run make env}
+      # AI fallback is off unless a provider and key are configured (ADR-0014).
+      CONVERTER_AI_PROVIDER: ${CONVERTER_AI_PROVIDER:-none}
+      CONVERTER_AI_MODEL: ${CONVERTER_AI_MODEL:-claude-opus-5-5}
+      CONVERTER_AI_API_KEY: ${CONVERTER_AI_API_KEY:-}
+      CONVERTER_METRICS_PORT: '9466'
+      CONVERTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      CONVERTER_SENTRY_DSN: ${CONVERTER_SENTRY_DSN:-}
+    ports:
+      - '127.0.0.1:${CONVERTER_PORT:-18000}:8000'
+
+  # ---- Observability (profile "observability", ADR-0020) ----------------------
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.165.0
+    profiles: ['observability']
+    restart: unless-stopped
+    command: ['--config=/etc/otelcol/config.yaml']
+    volumes:
+      - ./infrastructure/monitoring/otel/collector.yaml:/etc/otelcol/config.yaml:ro
+    depends_on: [tempo]
+
+  tempo:
+    image: grafana/tempo:2.10.10
+    profiles: ['observability']
+    restart: unless-stopped
+    command: ['-config.file=/etc/tempo.yaml']
+    volumes:
+      - ./infrastructure/monitoring/tempo/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    profiles: ['observability']
+    restart: unless-stopped
+    command: ['--config.file=/etc/prometheus/prometheus.yml', '--storage.tsdb.retention.time=7d']
+    volumes:
+      - ./infrastructure/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infrastructure/monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - '127.0.0.1:${PROMETHEUS_PORT:-19090}:9090'
+
+  grafana:
+    image: grafana/grafana:13.0.12
+    profiles: ['observability']
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required — run make env}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-13001}:3000'
+    depends_on: [prometheus, tempo]
+
+  # ---- Backups (profile "backup", ADR-0021): S3-compatible object storage ------
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    profiles: ['backup']
+    restart: unless-stopped
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: sep-backup
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required — run make env}
+    volumes:
+      - minio-data:/data
+    ports:
+      - '127.0.0.1:${MINIO_PORT:-19000}:9000'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/minio/health/live']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  connector-agent-state:
+  tempo-data:
+  prometheus-data:
+  grafana-data:
+  minio-data:
+  forgejo-dedicated-data:
+  postgres-data:
+  redis-data:
+  keycloak-data:
+  forgejo-data:
+  opensearch-data:

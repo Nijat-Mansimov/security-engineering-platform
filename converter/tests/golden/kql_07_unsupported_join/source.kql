@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| join kind=inner (DeviceNetworkEvents) on DeviceId

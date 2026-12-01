@@ -1,0 +1,1 @@
+source="WinEventLog:Security" EventCode=4625 | stats count AS failures BY user, src_ip | where failures > 20

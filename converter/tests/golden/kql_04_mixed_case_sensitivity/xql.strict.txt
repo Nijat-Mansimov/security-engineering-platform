@@ -1,0 +1,3 @@
+config case_sensitive = true
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and lowercase(action_process_image_name) in ("cmd.exe", "powershell.exe") and action_process_image_command_line contains "IEX" and (actor_process_image_name = null or lowercase(actor_process_image_name) != "explorer.exe")

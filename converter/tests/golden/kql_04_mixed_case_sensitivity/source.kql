@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where FileName in~ ("cmd.exe", "powershell.exe") and ProcessCommandLine contains_cs "IEX" and InitiatingProcessFileName !in~ ("explorer.exe")

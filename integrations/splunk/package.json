@@ -1,0 +1,29 @@
+{
+  "name": "@sep/integration-splunk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Splunk Enterprise / Splunk Cloud adapter (saved searches over the REST API)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "clean": "rm -rf dist coverage"
+  },
+  "dependencies": {
+    "@sep/integration-sdk": "0.1.0",
+    "zod": "4.6.7"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "testRegex": ".*\\.spec\\.ts$"
+  }
+}

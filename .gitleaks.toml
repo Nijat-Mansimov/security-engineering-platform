@@ -1,0 +1,12 @@
+# gitleaks configuration: default rules plus a narrow allowlist for
+# environment-variable *references* (e.g. curl -u "admin:$$OPENSEARCH_PASSWORD"
+# in docker-compose.yml). Literal secret values are still reported.
+# Single false positives are marked inline with `gitleaks:allow` and a reason.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Shell/Compose environment variable references are not secrets"
+# Matches the captured credential when its password part is only a variable
+# reference, e.g. "admin:$$ADMIN_PASSWORD" or user:${PASSWORD}.
+regexes = ['''^"?[A-Za-z0-9_.-]*:?\$\$?\{?[A-Z][A-Z0-9_]*\}?"?$''']

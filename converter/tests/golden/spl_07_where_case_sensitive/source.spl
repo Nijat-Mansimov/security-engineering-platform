@@ -1,0 +1,1 @@
+tag=process tag=report | where process_name=="PSEXESVC.exe" OR match(process, "(?i)psexe(c|svc)\.exe") | where isnull(parent_process_name) | table dest, process

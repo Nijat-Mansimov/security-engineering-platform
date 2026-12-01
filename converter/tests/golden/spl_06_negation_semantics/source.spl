@@ -1,0 +1,1 @@
+tag=process tag=report process_name!="svchost.exe" NOT parent_process_name="services.exe" | table dest, process_name

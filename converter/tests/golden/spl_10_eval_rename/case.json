@@ -1,0 +1,49 @@
+{
+  "description": "eval with functions, rename and field removal",
+  "source": "splunk:spl",
+  "expect": {
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "semantics.rename_column_order"
+        ]
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "semantics.rename_column_order"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "semantics.rename_column_order"
+        ]
+      }
+    }
+  }
+}

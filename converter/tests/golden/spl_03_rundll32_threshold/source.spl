@@ -1,0 +1,1 @@
+tag=process tag=report process_name=rundll32.exe | stats count by dest | where count > 10 | sort - count

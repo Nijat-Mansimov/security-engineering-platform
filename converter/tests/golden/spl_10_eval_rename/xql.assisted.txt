@@ -1,0 +1,8 @@
+config case_sensitive = false
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and action_process_image_name = "powershell.exe"
+| alter cmd = lowercase(action_process_image_command_line), cmd_len = len(action_process_image_command_line)
+| filter cmd_len > 1000
+| alter host = agent_hostname
+| fields - agent_hostname
+| fields - cmd

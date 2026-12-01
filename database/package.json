@@ -1,0 +1,28 @@
+{
+  "name": "@sep/database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PostgreSQL schema, migrations, RLS policies and the generated Prisma client",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "prisma",
+    "migrations",
+    "prisma.config.ts"
+  ],
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:status": "prisma migrate status",
+    "migrate:diff": "prisma migrate diff --from-migrations migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url \"$SHADOW_DATABASE_URL\" --exit-code",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "prisma": "6.19.3"
+  }
+}

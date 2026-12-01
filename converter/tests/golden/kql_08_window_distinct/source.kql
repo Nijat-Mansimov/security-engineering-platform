@@ -1,0 +1,4 @@
+DeviceNetworkEvents
+| where TimeGenerated > ago(7d)
+| where RemotePort == 3389 and Protocol == "Tcp"
+| distinct DeviceName, RemoteIP

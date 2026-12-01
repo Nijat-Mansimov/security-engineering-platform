@@ -1,0 +1,6 @@
+DeviceProcessEvents
+| where FileName =~ "rundll32.exe"
+| summarize ['count'] = count() by DeviceName
+| where ['count'] > 10
+| sort by ['count'] desc
+| take 10000

@@ -1,0 +1,1774 @@
+{
+  "profile": "default",
+  "version": "2026.11.2",
+  "description": "Built-in profile: XSIAM xdr_data (process, network, file, registry, image load) and microsoft_windows_raw, Sentinel / Defender XDR tables and SecurityEvent, Splunk CIM, Sysmon and Windows Security (XML and classic). Tenants override containers, selectors and fields per environment with field mapping sets.",
+  "fields": {
+    "time": {
+      "type": "time",
+      "description": "Event time"
+    },
+    "host.name": {
+      "type": "string",
+      "description": "Host where the event happened"
+    },
+    "user.name": {
+      "type": "string",
+      "description": "Account the new process runs as"
+    },
+    "user.domain": {
+      "type": "string",
+      "description": "Domain of user.name"
+    },
+    "parent.user.name": {
+      "type": "string",
+      "description": "Account of the parent (initiating) process"
+    },
+    "parent.user.domain": {
+      "type": "string",
+      "description": "Domain of the parent process account"
+    },
+    "process.name": {
+      "type": "string",
+      "description": "Image file name of the new process"
+    },
+    "process.path": {
+      "type": "string",
+      "description": "Full path of the new process image"
+    },
+    "process.command_line": {
+      "type": "string",
+      "description": "Command line of the new process"
+    },
+    "process.sha256": {
+      "type": "string",
+      "description": "SHA-256 of the new process image"
+    },
+    "process.sha1": {
+      "type": "string",
+      "description": "SHA-1 of the new process image"
+    },
+    "process.md5": {
+      "type": "string",
+      "description": "MD5 of the new process image"
+    },
+    "process.pid": {
+      "type": "number",
+      "description": "Process id of the new process"
+    },
+    "process.cwd": {
+      "type": "string",
+      "description": "Working directory of the new process"
+    },
+    "process.integrity_level": {
+      "type": "string",
+      "description": "Integrity level of the new process"
+    },
+    "parent.name": {
+      "type": "string",
+      "description": "Image file name of the parent process"
+    },
+    "parent.path": {
+      "type": "string",
+      "description": "Full path of the parent process image"
+    },
+    "parent.command_line": {
+      "type": "string",
+      "description": "Command line of the parent process"
+    },
+    "parent.pid": {
+      "type": "number",
+      "description": "Process id of the parent process"
+    },
+    "parent.sha256": {
+      "type": "string",
+      "description": "SHA-256 of the parent process image"
+    },
+    "parent.md5": {
+      "type": "string",
+      "description": "MD5 of the parent process image"
+    },
+    "causality.name": {
+      "type": "string",
+      "description": "Causality group owner (root of the process tree), XSIAM concept"
+    },
+    "causality.path": {
+      "type": "string",
+      "description": "Full path of the causality group owner"
+    },
+    "causality.command_line": {
+      "type": "string",
+      "description": "Command line of the causality group owner"
+    },
+    "local.ip": {
+      "type": "string",
+      "description": "IP address of the monitored host's side of the connection"
+    },
+    "local.port": {
+      "type": "number",
+      "description": "Port on the monitored host's side"
+    },
+    "remote.ip": {
+      "type": "string",
+      "description": "IP address of the other side of the connection"
+    },
+    "remote.port": {
+      "type": "number",
+      "description": "Port on the other side"
+    },
+    "remote.hostname": {
+      "type": "string",
+      "description": "Host name / URL of the other side"
+    },
+    "network.protocol": {
+      "type": "string",
+      "description": "Transport protocol (tcp, udp, icmp)"
+    },
+    "initiating.process.name": {
+      "type": "string",
+      "description": "Process that performed the action"
+    },
+    "initiating.process.path": {
+      "type": "string",
+      "description": "Full path of the process that performed the action"
+    },
+    "initiating.process.command_line": {
+      "type": "string",
+      "description": "Command line of the process that performed the action"
+    },
+    "initiating.process.sha256": {
+      "type": "string",
+      "description": "SHA-256 of the process that performed the action"
+    },
+    "initiating.process.pid": {
+      "type": "number",
+      "description": "Process id of the process that performed the action"
+    },
+    "initiating.user.name": {
+      "type": "string",
+      "description": "Account of the process that performed the action"
+    },
+    "file.name": {
+      "type": "string",
+      "description": "File name"
+    },
+    "file.path": {
+      "type": "string",
+      "description": "Full file path including the file name"
+    },
+    "file.extension": {
+      "type": "string",
+      "description": "File extension without the dot"
+    },
+    "file.size": {
+      "type": "number",
+      "description": "File size in bytes"
+    },
+    "file.sha256": {
+      "type": "string",
+      "description": "SHA-256 of the file"
+    },
+    "file.md5": {
+      "type": "string",
+      "description": "MD5 of the file"
+    },
+    "file.previous_name": {
+      "type": "string",
+      "description": "File name before a rename"
+    },
+    "file.previous_path": {
+      "type": "string",
+      "description": "File path before a rename or move"
+    },
+    "file.action": {
+      "type": "string",
+      "description": "created, modified, deleted, renamed, read"
+    },
+    "registry.key": {
+      "type": "string",
+      "description": "Full registry key path"
+    },
+    "registry.value_name": {
+      "type": "string",
+      "description": "Registry value name"
+    },
+    "registry.data": {
+      "type": "string",
+      "description": "Registry value data"
+    },
+    "registry.action": {
+      "type": "string",
+      "description": "key_created, key_deleted, value_set, value_deleted"
+    },
+    "module.name": {
+      "type": "string",
+      "description": "File name of the loaded module"
+    },
+    "module.path": {
+      "type": "string",
+      "description": "Full path of the loaded module"
+    },
+    "module.sha256": {
+      "type": "string",
+      "description": "SHA-256 of the loaded module"
+    },
+    "module.md5": {
+      "type": "string",
+      "description": "MD5 of the loaded module"
+    },
+    "event.code": {
+      "type": "number",
+      "description": "Windows event id"
+    },
+    "event.provider": {
+      "type": "string",
+      "description": "Event provider name"
+    },
+    "event.channel": {
+      "type": "string",
+      "description": "Event log channel"
+    },
+    "event.message": {
+      "type": "string",
+      "description": "Rendered event message"
+    },
+    "event.status": {
+      "type": "string",
+      "description": "NTSTATUS result code"
+    },
+    "event.substatus": {
+      "type": "string",
+      "description": "NTSTATUS sub-status code"
+    },
+    "logon.type": {
+      "type": "number",
+      "description": "Windows logon type"
+    },
+    "logon.process": {
+      "type": "string",
+      "description": "Logon process name"
+    },
+    "auth.package": {
+      "type": "string",
+      "description": "Authentication package"
+    },
+    "failure.reason": {
+      "type": "string",
+      "description": "Failure reason"
+    },
+    "user.target_name": {
+      "type": "string",
+      "description": "Target account name (Windows security events)"
+    },
+    "user.target_domain": {
+      "type": "string",
+      "description": "Target account domain"
+    },
+    "user.target_sid": {
+      "type": "string",
+      "description": "Target account SID"
+    },
+    "user.target_logon_id": {
+      "type": "string",
+      "description": "Target logon id"
+    },
+    "user.subject_name": {
+      "type": "string",
+      "description": "Subject account name (Windows security events)"
+    },
+    "user.subject_domain": {
+      "type": "string",
+      "description": "Subject account domain"
+    },
+    "user.subject_sid": {
+      "type": "string",
+      "description": "Subject account SID"
+    },
+    "user.subject_logon_id": {
+      "type": "string",
+      "description": "Subject logon id"
+    },
+    "src.ip": {
+      "type": "string",
+      "description": "Source address recorded by the Windows event"
+    },
+    "src.port": {
+      "type": "number",
+      "description": "Source port recorded by the Windows event"
+    },
+    "src.workstation": {
+      "type": "string",
+      "description": "Source workstation name"
+    },
+    "service.name": {
+      "type": "string",
+      "description": "Service name"
+    },
+    "service.file": {
+      "type": "string",
+      "description": "Service binary / image path"
+    },
+    "ticket.encryption_type": {
+      "type": "string",
+      "description": "Kerberos ticket encryption type"
+    },
+    "ticket.options": {
+      "type": "string",
+      "description": "Kerberos ticket options"
+    },
+    "share.name": {
+      "type": "string",
+      "description": "Network share name"
+    },
+    "share.path": {
+      "type": "string",
+      "description": "Local path of the network share"
+    },
+    "object.name": {
+      "type": "string",
+      "description": "Accessed object name"
+    },
+    "object.type": {
+      "type": "string",
+      "description": "Accessed object type"
+    },
+    "access.mask": {
+      "type": "string",
+      "description": "Requested access mask"
+    },
+    "member.name": {
+      "type": "string",
+      "description": "Group member name"
+    },
+    "member.sid": {
+      "type": "string",
+      "description": "Group member SID"
+    },
+    "privilege.list": {
+      "type": "string",
+      "description": "Privileges assigned or used"
+    }
+  },
+  "sources": {
+    "edr.process": {
+      "description": "Process creation events from EDR telemetry",
+      "dialects": {
+        "cortex-xsiam:xql": {
+          "container": {
+            "kind": "dataset",
+            "name": "xdr_data"
+          },
+          "predicates": [
+            {
+              "field": "event_type",
+              "value": "PROCESS",
+              "kind": "enum"
+            },
+            {
+              "field": "event_sub_type",
+              "value": "PROCESS_START",
+              "kind": "enum"
+            }
+          ],
+          "alternatives": [
+            {
+              "predicates": [
+                {
+                  "field": "event_type",
+                  "value": "PROCESS",
+                  "kind": "enum"
+                }
+              ],
+              "note": "XSIAM PROCESS events also include other sub-types (terminations, injections); the converted query selects process starts",
+              "severity": "info"
+            },
+            {
+              "container": {
+                "kind": "preset",
+                "name": "xdr_process"
+              },
+              "predicates": [],
+              "note": "XSIAM PROCESS events also include other sub-types (terminations, injections); the converted query selects process starts",
+              "severity": "info"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": "agent_hostname",
+            "parent.user.name": {
+              "name": "actor_effective_username",
+              "aliases": [
+                {
+                  "name": "actor_primary_username",
+                  "lossy": "XSIAM primary vs effective user differ on impersonation"
+                }
+              ]
+            },
+            "process.name": "action_process_image_name",
+            "process.path": "action_process_image_path",
+            "process.command_line": "action_process_image_command_line",
+            "process.sha256": "action_process_image_sha256",
+            "process.md5": "action_process_image_md5",
+            "process.pid": "action_process_os_pid",
+            "process.cwd": "action_process_cwd",
+            "parent.name": "actor_process_image_name",
+            "parent.path": "actor_process_image_path",
+            "parent.command_line": "actor_process_command_line",
+            "parent.pid": "actor_process_os_pid",
+            "parent.sha256": "actor_process_image_sha256",
+            "parent.md5": "actor_process_image_md5",
+            "causality.name": "causality_actor_process_image_name",
+            "causality.path": "causality_actor_process_image_path",
+            "causality.command_line": "causality_actor_process_command_line"
+          }
+        },
+        "microsoft-sentinel:kql": {
+          "container": {
+            "kind": "table",
+            "name": "DeviceProcessEvents"
+          },
+          "predicates": [],
+          "fields": {
+            "time": {
+              "name": "TimeGenerated",
+              "aliases": [
+                "Timestamp"
+              ]
+            },
+            "host.name": "DeviceName",
+            "user.name": "AccountName",
+            "user.domain": "AccountDomain",
+            "parent.user.name": "InitiatingProcessAccountName",
+            "parent.user.domain": "InitiatingProcessAccountDomain",
+            "process.name": "FileName",
+            "process.path": "FolderPath",
+            "process.command_line": "ProcessCommandLine",
+            "process.sha256": "SHA256",
+            "process.sha1": "SHA1",
+            "process.md5": "MD5",
+            "process.pid": "ProcessId",
+            "process.integrity_level": "ProcessIntegrityLevel",
+            "parent.name": "InitiatingProcessFileName",
+            "parent.path": "InitiatingProcessFolderPath",
+            "parent.command_line": "InitiatingProcessCommandLine",
+            "parent.pid": "InitiatingProcessId",
+            "parent.sha256": "InitiatingProcessSHA256",
+            "parent.md5": "InitiatingProcessMD5"
+          }
+        },
+        "splunk:spl": {
+          "container": {
+            "kind": null,
+            "name": null
+          },
+          "predicates": [
+            {
+              "field": "tag",
+              "value": "process",
+              "kind": "string"
+            },
+            {
+              "field": "tag",
+              "value": "report",
+              "kind": "string"
+            }
+          ],
+          "alternatives": [
+            {
+              "predicates": [
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "1",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 1)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "1",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 1)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog",
+                  "kind": "string"
+                },
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "1",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 1)",
+              "severity": "info"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": {
+              "name": "dest",
+              "aliases": [
+                "Computer",
+                "ComputerName"
+              ]
+            },
+            "user.name": {
+              "name": "user",
+              "aliases": [
+                {
+                  "name": "User",
+                  "lossy": "Sysmon 'User' is DOMAIN\\user; CIM 'user' is the account name only"
+                }
+              ]
+            },
+            "process.name": "process_name",
+            "process.path": {
+              "name": "process_path",
+              "aliases": [
+                "Image"
+              ]
+            },
+            "process.command_line": {
+              "name": "process",
+              "aliases": [
+                "CommandLine"
+              ]
+            },
+            "process.pid": {
+              "name": "process_id",
+              "aliases": [
+                "ProcessId"
+              ]
+            },
+            "process.cwd": {
+              "name": "process_current_directory",
+              "aliases": [
+                "CurrentDirectory"
+              ]
+            },
+            "process.integrity_level": {
+              "name": "process_integrity_level",
+              "aliases": [
+                "IntegrityLevel"
+              ]
+            },
+            "parent.name": "parent_process_name",
+            "parent.path": {
+              "name": "parent_process_path",
+              "aliases": [
+                "ParentImage"
+              ]
+            },
+            "parent.command_line": {
+              "name": "parent_process",
+              "aliases": [
+                "ParentCommandLine"
+              ]
+            },
+            "parent.pid": {
+              "name": "parent_process_id",
+              "aliases": [
+                "ParentProcessId"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "edr.network": {
+      "description": "Network connection events from EDR telemetry",
+      "dialects": {
+        "cortex-xsiam:xql": {
+          "container": {
+            "kind": "dataset",
+            "name": "xdr_data"
+          },
+          "predicates": [
+            {
+              "field": "event_type",
+              "value": "NETWORK",
+              "kind": "enum"
+            }
+          ],
+          "alternatives": [
+            {
+              "container": {
+                "kind": "preset",
+                "name": "xdr_network"
+              },
+              "predicates": [],
+              "note": "Read from preset xdr_network",
+              "severity": "info"
+            }
+          ],
+          "values": {
+            "network.protocol": {
+              "tcp": "TCP",
+              "udp": "UDP",
+              "icmp": "ICMP"
+            }
+          },
+          "enums": [
+            "network.protocol"
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": "agent_hostname",
+            "local.ip": "action_local_ip",
+            "local.port": "action_local_port",
+            "remote.ip": "action_remote_ip",
+            "remote.port": "action_remote_port",
+            "network.protocol": "action_network_protocol",
+            "remote.hostname": {
+              "name": "action_external_hostname",
+              "lossy": "XSIAM external host name vs Defender RemoteUrl (URL or host)"
+            },
+            "initiating.process.name": "actor_process_image_name",
+            "initiating.process.path": "actor_process_image_path",
+            "initiating.process.command_line": "actor_process_command_line",
+            "initiating.process.sha256": "actor_process_image_sha256",
+            "initiating.process.pid": "actor_process_os_pid",
+            "initiating.user.name": "actor_effective_username"
+          }
+        },
+        "microsoft-sentinel:kql": {
+          "container": {
+            "kind": "table",
+            "name": "DeviceNetworkEvents"
+          },
+          "predicates": [],
+          "values": {
+            "network.protocol": {
+              "tcp": "Tcp",
+              "udp": "Udp",
+              "icmp": "Icmp"
+            }
+          },
+          "fields": {
+            "time": {
+              "name": "TimeGenerated",
+              "aliases": [
+                "Timestamp"
+              ]
+            },
+            "host.name": "DeviceName",
+            "local.ip": "LocalIP",
+            "local.port": "LocalPort",
+            "remote.ip": "RemoteIP",
+            "remote.port": "RemotePort",
+            "network.protocol": "Protocol",
+            "remote.hostname": {
+              "name": "RemoteUrl",
+              "lossy": "Defender RemoteUrl may be a URL rather than a host name"
+            },
+            "initiating.process.name": "InitiatingProcessFileName",
+            "initiating.process.path": "InitiatingProcessFolderPath",
+            "initiating.process.command_line": "InitiatingProcessCommandLine",
+            "initiating.process.sha256": "InitiatingProcessSHA256",
+            "initiating.process.pid": "InitiatingProcessId",
+            "initiating.user.name": "InitiatingProcessAccountName"
+          }
+        },
+        "splunk:spl": {
+          "container": {
+            "kind": null,
+            "name": null
+          },
+          "predicates": [
+            {
+              "field": "tag",
+              "value": "network",
+              "kind": "string"
+            },
+            {
+              "field": "tag",
+              "value": "communicate",
+              "kind": "string"
+            }
+          ],
+          "alternatives": [
+            {
+              "predicates": [
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "3",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 3)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "3",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 3)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog",
+                  "kind": "string"
+                },
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "3",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 3)",
+              "severity": "info"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": {
+              "name": "dvc",
+              "aliases": [
+                "Computer"
+              ]
+            },
+            "local.ip": {
+              "name": "src_ip",
+              "lossy": "CIM src_ip is the connection source; it equals the local address only for outbound connections",
+              "aliases": [
+                {
+                  "name": "SourceIp",
+                  "lossy": "Sysmon SourceIp is the connection source; it equals the local address only for outbound connections"
+                }
+              ]
+            },
+            "local.port": {
+              "name": "src_port",
+              "lossy": "CIM src_port is the connection source; it equals the local port only for outbound connections",
+              "aliases": [
+                {
+                  "name": "SourcePort",
+                  "lossy": "Sysmon SourcePort is the connection source"
+                }
+              ]
+            },
+            "remote.ip": {
+              "name": "dest_ip",
+              "lossy": "CIM dest_ip is the connection destination; it equals the remote address only for outbound connections",
+              "aliases": [
+                {
+                  "name": "DestinationIp",
+                  "lossy": "Sysmon DestinationIp is the connection destination"
+                }
+              ]
+            },
+            "remote.port": {
+              "name": "dest_port",
+              "lossy": "CIM dest_port is the connection destination; it equals the remote port only for outbound connections",
+              "aliases": [
+                {
+                  "name": "DestinationPort",
+                  "lossy": "Sysmon DestinationPort is the connection destination"
+                }
+              ]
+            },
+            "network.protocol": {
+              "name": "transport",
+              "aliases": [
+                "Protocol"
+              ]
+            },
+            "remote.hostname": {
+              "name": "dest_host",
+              "lossy": "CIM dest_host is the destination host name",
+              "aliases": [
+                {
+                  "name": "DestinationHostname",
+                  "lossy": "Sysmon DestinationHostname is the destination host name"
+                }
+              ]
+            },
+            "initiating.user.name": {
+              "name": "user",
+              "aliases": [
+                {
+                  "name": "User",
+                  "lossy": "Sysmon 'User' is DOMAIN\\user; CIM 'user' is the account name only"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "edr.file": {
+      "description": "File activity events from EDR telemetry",
+      "dialects": {
+        "cortex-xsiam:xql": {
+          "container": {
+            "kind": "dataset",
+            "name": "xdr_data"
+          },
+          "predicates": [
+            {
+              "field": "event_type",
+              "value": "FILE",
+              "kind": "enum"
+            }
+          ],
+          "alternatives": [
+            {
+              "container": {
+                "kind": "preset",
+                "name": "xdr_file"
+              },
+              "predicates": [],
+              "note": "Read from preset xdr_file",
+              "severity": "info"
+            }
+          ],
+          "values": {
+            "file.action": {
+              "created": "FILE_CREATE",
+              "modified": "FILE_WRITE",
+              "deleted": "FILE_DELETE",
+              "renamed": "FILE_RENAME",
+              "read": "FILE_READ"
+            }
+          },
+          "enums": [
+            "file.action"
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": "agent_hostname",
+            "file.name": "action_file_name",
+            "file.path": "action_file_path",
+            "file.extension": "action_file_extension",
+            "file.size": "action_file_size",
+            "file.sha256": "action_file_sha256",
+            "file.md5": "action_file_md5",
+            "file.previous_name": "action_file_previous_file_name",
+            "file.previous_path": "action_file_previous_file_path",
+            "file.action": "event_sub_type",
+            "initiating.process.name": "actor_process_image_name",
+            "initiating.process.path": "actor_process_image_path",
+            "initiating.process.command_line": "actor_process_command_line",
+            "initiating.process.sha256": "actor_process_image_sha256",
+            "initiating.process.pid": "actor_process_os_pid",
+            "initiating.user.name": "actor_effective_username"
+          }
+        },
+        "microsoft-sentinel:kql": {
+          "container": {
+            "kind": "table",
+            "name": "DeviceFileEvents"
+          },
+          "predicates": [],
+          "values": {
+            "file.action": {
+              "created": "FileCreated",
+              "modified": "FileModified",
+              "deleted": "FileDeleted",
+              "renamed": "FileRenamed"
+            }
+          },
+          "fields": {
+            "time": {
+              "name": "TimeGenerated",
+              "aliases": [
+                "Timestamp"
+              ]
+            },
+            "host.name": "DeviceName",
+            "file.name": "FileName",
+            "file.path": "FolderPath",
+            "file.size": "FileSize",
+            "file.sha256": "SHA256",
+            "file.md5": "MD5",
+            "file.previous_name": "PreviousFileName",
+            "file.previous_path": "PreviousFolderPath",
+            "file.action": "ActionType",
+            "initiating.process.name": "InitiatingProcessFileName",
+            "initiating.process.path": "InitiatingProcessFolderPath",
+            "initiating.process.command_line": "InitiatingProcessCommandLine",
+            "initiating.process.sha256": "InitiatingProcessSHA256",
+            "initiating.process.pid": "InitiatingProcessId",
+            "initiating.user.name": "InitiatingProcessAccountName"
+          }
+        },
+        "splunk:spl": {
+          "container": {
+            "kind": null,
+            "name": null
+          },
+          "predicates": [
+            {
+              "field": "tag",
+              "value": "endpoint",
+              "kind": "string"
+            },
+            {
+              "field": "tag",
+              "value": "filesystem",
+              "kind": "string"
+            }
+          ],
+          "alternatives": [
+            {
+              "predicates": [
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "11",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 11)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "11",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 11)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog",
+                  "kind": "string"
+                },
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "11",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 11)",
+              "severity": "info"
+            }
+          ],
+          "values": {
+            "file.action": {
+              "created": "created",
+              "modified": "modified",
+              "deleted": "deleted",
+              "read": "read"
+            }
+          },
+          "fields": {
+            "time": "_time",
+            "host.name": {
+              "name": "dest",
+              "aliases": [
+                "Computer"
+              ]
+            },
+            "file.name": "file_name",
+            "file.path": {
+              "name": "file_path",
+              "aliases": [
+                "TargetFilename"
+              ]
+            },
+            "file.size": "file_size",
+            "file.sha256": {
+              "name": "file_hash",
+              "lossy": "CIM file_hash may hold a hash of another algorithm"
+            },
+            "file.action": "action",
+            "initiating.user.name": {
+              "name": "user",
+              "aliases": [
+                {
+                  "name": "User",
+                  "lossy": "Sysmon 'User' is DOMAIN\\user; CIM 'user' is the account name only"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "edr.registry": {
+      "description": "Registry activity events from EDR telemetry",
+      "dialects": {
+        "cortex-xsiam:xql": {
+          "container": {
+            "kind": "dataset",
+            "name": "xdr_data"
+          },
+          "predicates": [
+            {
+              "field": "event_type",
+              "value": "REGISTRY",
+              "kind": "enum"
+            }
+          ],
+          "alternatives": [
+            {
+              "container": {
+                "kind": "preset",
+                "name": "xdr_registry"
+              },
+              "predicates": [],
+              "note": "Read from preset xdr_registry",
+              "severity": "info"
+            }
+          ],
+          "values": {
+            "registry.action": {
+              "key_created": "REGISTRY_CREATE_KEY",
+              "key_deleted": "REGISTRY_DELETE_KEY",
+              "value_set": "REGISTRY_SET_VALUE",
+              "value_deleted": "REGISTRY_DELETE_VALUE"
+            }
+          },
+          "enums": [
+            "registry.action"
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": "agent_hostname",
+            "registry.key": "action_registry_key_name",
+            "registry.value_name": "action_registry_value_name",
+            "registry.data": "action_registry_data",
+            "registry.action": "event_sub_type",
+            "initiating.process.name": "actor_process_image_name",
+            "initiating.process.path": "actor_process_image_path",
+            "initiating.process.command_line": "actor_process_command_line",
+            "initiating.process.sha256": "actor_process_image_sha256",
+            "initiating.process.pid": "actor_process_os_pid",
+            "initiating.user.name": "actor_effective_username"
+          }
+        },
+        "microsoft-sentinel:kql": {
+          "container": {
+            "kind": "table",
+            "name": "DeviceRegistryEvents"
+          },
+          "predicates": [],
+          "values": {
+            "registry.action": {
+              "key_created": "RegistryKeyCreated",
+              "key_deleted": "RegistryKeyDeleted",
+              "value_set": "RegistryValueSet",
+              "value_deleted": "RegistryValueDeleted"
+            }
+          },
+          "fields": {
+            "time": {
+              "name": "TimeGenerated",
+              "aliases": [
+                "Timestamp"
+              ]
+            },
+            "host.name": "DeviceName",
+            "registry.key": "RegistryKey",
+            "registry.value_name": "RegistryValueName",
+            "registry.data": "RegistryValueData",
+            "registry.action": "ActionType",
+            "initiating.process.name": "InitiatingProcessFileName",
+            "initiating.process.path": "InitiatingProcessFolderPath",
+            "initiating.process.command_line": "InitiatingProcessCommandLine",
+            "initiating.process.sha256": "InitiatingProcessSHA256",
+            "initiating.process.pid": "InitiatingProcessId",
+            "initiating.user.name": "InitiatingProcessAccountName"
+          }
+        },
+        "splunk:spl": {
+          "container": {
+            "kind": null,
+            "name": null
+          },
+          "predicates": [
+            {
+              "field": "tag",
+              "value": "endpoint",
+              "kind": "string"
+            },
+            {
+              "field": "tag",
+              "value": "registry",
+              "kind": "string"
+            }
+          ],
+          "alternatives": [
+            {
+              "predicates": [
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "13",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 13)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "13",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 13)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog",
+                  "kind": "string"
+                },
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "13",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 13)",
+              "severity": "info"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": {
+              "name": "dest",
+              "aliases": [
+                "Computer"
+              ]
+            },
+            "registry.key": {
+              "name": "registry_path",
+              "lossy": "CIM registry_path is the full path of the key or value",
+              "aliases": [
+                {
+                  "name": "TargetObject",
+                  "lossy": "Sysmon TargetObject is the full path of the key or value"
+                }
+              ]
+            },
+            "registry.value_name": "registry_value_name",
+            "registry.data": {
+              "name": "registry_value_data",
+              "aliases": [
+                "Details"
+              ]
+            },
+            "initiating.user.name": {
+              "name": "user",
+              "aliases": [
+                {
+                  "name": "User",
+                  "lossy": "Sysmon 'User' is DOMAIN\\user; CIM 'user' is the account name only"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "edr.image_load": {
+      "description": "Module / DLL load events from EDR telemetry",
+      "dialects": {
+        "cortex-xsiam:xql": {
+          "container": {
+            "kind": "dataset",
+            "name": "xdr_data"
+          },
+          "predicates": [
+            {
+              "field": "event_type",
+              "value": "LOAD_IMAGE",
+              "kind": "enum"
+            }
+          ],
+          "alternatives": [
+            {
+              "container": {
+                "kind": "preset",
+                "name": "xdr_image_load"
+              },
+              "predicates": [],
+              "note": "Read from preset xdr_image_load",
+              "severity": "info"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": "agent_hostname",
+            "module.path": "action_module_path",
+            "module.sha256": "action_module_sha256",
+            "module.md5": "action_module_md5",
+            "initiating.process.name": "actor_process_image_name",
+            "initiating.process.path": "actor_process_image_path",
+            "initiating.process.command_line": "actor_process_command_line",
+            "initiating.process.pid": "actor_process_os_pid",
+            "initiating.user.name": "actor_effective_username"
+          }
+        },
+        "microsoft-sentinel:kql": {
+          "container": {
+            "kind": "table",
+            "name": "DeviceImageLoadEvents"
+          },
+          "predicates": [],
+          "fields": {
+            "time": {
+              "name": "TimeGenerated",
+              "aliases": [
+                "Timestamp"
+              ]
+            },
+            "host.name": "DeviceName",
+            "module.name": "FileName",
+            "module.path": "FolderPath",
+            "module.sha256": "SHA256",
+            "module.md5": "MD5",
+            "initiating.process.name": "InitiatingProcessFileName",
+            "initiating.process.path": "InitiatingProcessFolderPath",
+            "initiating.process.command_line": "InitiatingProcessCommandLine",
+            "initiating.process.pid": "InitiatingProcessId",
+            "initiating.user.name": "InitiatingProcessAccountName"
+          }
+        },
+        "splunk:spl": {
+          "container": {
+            "kind": null,
+            "name": null
+          },
+          "predicates": [
+            {
+              "field": "source",
+              "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+              "kind": "string"
+            },
+            {
+              "field": "EventCode",
+              "value": "7",
+              "kind": "number"
+            }
+          ],
+          "alternatives": [
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "7",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 7)",
+              "severity": "info"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "sourcetype",
+                  "value": "XmlWinEventLog",
+                  "kind": "string"
+                },
+                {
+                  "field": "source",
+                  "value": "XmlWinEventLog:Microsoft-Windows-Sysmon/Operational",
+                  "kind": "string"
+                },
+                {
+                  "field": "EventCode",
+                  "value": "7",
+                  "kind": "number"
+                }
+              ],
+              "note": "Read from Sysmon events (EventCode 7)",
+              "severity": "info"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": "Computer",
+            "module.path": "ImageLoaded",
+            "initiating.process.path": "Image",
+            "initiating.process.pid": "ProcessId",
+            "initiating.user.name": {
+              "name": "User",
+              "lossy": "Sysmon 'User' is DOMAIN\\user; CIM 'user' is the account name only"
+            }
+          }
+        }
+      }
+    },
+    "windows.security": {
+      "description": "Windows Security event log",
+      "dialects": {
+        "cortex-xsiam:xql": {
+          "container": {
+            "kind": "dataset",
+            "name": "microsoft_windows_raw"
+          },
+          "predicates": [],
+          "fields": {
+            "time": "_time",
+            "host.name": {
+              "name": "computer_name",
+              "aliases": [
+                "host_name"
+              ]
+            },
+            "event.code": "event_id",
+            "event.provider": "provider_name",
+            "event.channel": "channel",
+            "event.message": "message",
+            "event.status": "Status",
+            "event.substatus": "SubStatus",
+            "failure.reason": "FailureReason",
+            "logon.type": "LogonType",
+            "logon.process": "LogonProcessName",
+            "auth.package": "AuthenticationPackageName",
+            "user.target_name": "TargetUserName",
+            "user.target_domain": "TargetDomainName",
+            "user.target_sid": "TargetUserSid",
+            "user.target_logon_id": "TargetLogonId",
+            "user.subject_name": "SubjectUserName",
+            "user.subject_domain": "SubjectDomainName",
+            "user.subject_sid": "SubjectUserSid",
+            "user.subject_logon_id": "SubjectLogonId",
+            "src.ip": "IpAddress",
+            "src.port": "IpPort",
+            "src.workstation": "WorkstationName",
+            "process.path": "NewProcessName",
+            "process.command_line": "CommandLine",
+            "parent.path": "ParentProcessName",
+            "service.name": "ServiceName",
+            "service.file": {
+              "name": "ServiceFileName",
+              "aliases": [
+                "service_path"
+              ]
+            },
+            "ticket.encryption_type": "TicketEncryptionType",
+            "ticket.options": "TicketOptions",
+            "share.name": "ShareName",
+            "share.path": "ShareLocalPath",
+            "object.name": "ObjectName",
+            "object.type": "ObjectType",
+            "access.mask": "AccessMask",
+            "member.name": "MemberName",
+            "member.sid": "MemberSid",
+            "privilege.list": "PrivilegeList"
+          }
+        },
+        "microsoft-sentinel:kql": {
+          "container": {
+            "kind": "table",
+            "name": "SecurityEvent"
+          },
+          "predicates": [],
+          "fields": {
+            "time": "TimeGenerated",
+            "host.name": "Computer",
+            "event.code": "EventID",
+            "event.provider": "EventSourceName",
+            "event.channel": "Channel",
+            "event.status": "Status",
+            "event.substatus": "SubStatus",
+            "failure.reason": "FailureReason",
+            "logon.type": "LogonType",
+            "logon.process": "LogonProcessName",
+            "auth.package": "AuthenticationPackageName",
+            "user.target_name": "TargetUserName",
+            "user.target_domain": "TargetDomainName",
+            "user.target_sid": "TargetUserSid",
+            "user.target_logon_id": "TargetLogonId",
+            "user.subject_name": "SubjectUserName",
+            "user.subject_domain": "SubjectDomainName",
+            "user.subject_sid": "SubjectUserSid",
+            "user.subject_logon_id": "SubjectLogonId",
+            "src.ip": "IpAddress",
+            "src.port": "IpPort",
+            "src.workstation": "WorkstationName",
+            "process.path": "NewProcessName",
+            "process.command_line": "CommandLine",
+            "parent.path": "ParentProcessName",
+            "service.name": "ServiceName",
+            "service.file": "ServiceFileName",
+            "ticket.encryption_type": "TicketEncryptionType",
+            "ticket.options": "TicketOptions",
+            "share.name": "ShareName",
+            "share.path": "ShareLocalPath",
+            "object.name": "ObjectName",
+            "object.type": "ObjectType",
+            "access.mask": "AccessMask",
+            "member.name": "MemberName",
+            "member.sid": "MemberSid",
+            "privilege.list": "PrivilegeList"
+          }
+        },
+        "splunk:spl": {
+          "container": {
+            "kind": null,
+            "name": null
+          },
+          "predicates": [
+            {
+              "field": "source",
+              "value": "XmlWinEventLog:Security",
+              "kind": "string"
+            }
+          ],
+          "alternatives": [
+            [
+              {
+                "field": "source",
+                "value": "WinEventLog:Security",
+                "kind": "string"
+              }
+            ],
+            [
+              {
+                "field": "sourcetype",
+                "value": "WinEventLog:Security",
+                "kind": "string"
+              }
+            ],
+            [
+              {
+                "field": "sourcetype",
+                "value": "XmlWinEventLog:Security",
+                "kind": "string"
+              }
+            ],
+            [
+              {
+                "field": "sourcetype",
+                "value": "XmlWinEventLog",
+                "kind": "string"
+              },
+              {
+                "field": "source",
+                "value": "XmlWinEventLog:Security",
+                "kind": "string"
+              }
+            ],
+            [
+              {
+                "field": "sourcetype",
+                "value": "WinEventLog",
+                "kind": "string"
+              },
+              {
+                "field": "source",
+                "value": "WinEventLog:Security",
+                "kind": "string"
+              }
+            ],
+            {
+              "predicates": [
+                {
+                  "field": "index",
+                  "value": "wineventlog",
+                  "kind": "string"
+                }
+              ],
+              "severity": "lossy",
+              "note": "index=wineventlog was assumed to hold Windows Security events; add sourcetype or source to make the source explicit"
+            },
+            {
+              "predicates": [
+                {
+                  "field": "index",
+                  "value": "windows",
+                  "kind": "string"
+                }
+              ],
+              "severity": "lossy",
+              "note": "index=windows was assumed to hold Windows Security events; add sourcetype or source to make the source explicit"
+            }
+          ],
+          "fields": {
+            "time": "_time",
+            "host.name": {
+              "name": "dest",
+              "aliases": [
+                "ComputerName",
+                "Computer",
+                {
+                  "name": "host",
+                  "lossy": "Splunk 'host' is the forwarding host, normally the event's computer"
+                }
+              ]
+            },
+            "event.code": {
+              "name": "EventCode",
+              "aliases": [
+                "EventID"
+              ]
+            },
+            "event.provider": {
+              "name": "SourceName",
+              "aliases": [
+                "Provider_Name"
+              ]
+            },
+            "event.channel": {
+              "name": "LogName",
+              "aliases": [
+                "Channel"
+              ]
+            },
+            "event.message": "Message",
+            "event.status": "Status",
+            "event.substatus": {
+              "name": "SubStatus",
+              "aliases": [
+                "Sub_Status"
+              ]
+            },
+            "failure.reason": {
+              "name": "FailureReason",
+              "aliases": [
+                "Failure_Reason"
+              ]
+            },
+            "logon.type": {
+              "name": "LogonType",
+              "aliases": [
+                "Logon_Type"
+              ]
+            },
+            "logon.process": {
+              "name": "LogonProcessName",
+              "aliases": [
+                "Logon_Process"
+              ]
+            },
+            "auth.package": {
+              "name": "AuthenticationPackageName",
+              "aliases": [
+                "Authentication_Package"
+              ]
+            },
+            "user.target_name": {
+              "name": "TargetUserName",
+              "aliases": [
+                {
+                  "name": "Account_Name",
+                  "lossy": "classic WinEventLog Account_Name holds both the subject and the target account"
+                },
+                {
+                  "name": "user",
+                  "lossy": "CIM 'user' is the target account for logon events but may differ for other event ids"
+                }
+              ]
+            },
+            "user.target_domain": {
+              "name": "TargetDomainName",
+              "aliases": [
+                {
+                  "name": "Account_Domain",
+                  "lossy": "classic WinEventLog Account_Domain holds both the subject and the target domain"
+                }
+              ]
+            },
+            "user.target_sid": "TargetUserSid",
+            "user.target_logon_id": "TargetLogonId",
+            "user.subject_name": "SubjectUserName",
+            "user.subject_domain": "SubjectDomainName",
+            "user.subject_sid": "SubjectUserSid",
+            "user.subject_logon_id": "SubjectLogonId",
+            "src.ip": {
+              "name": "IpAddress",
+              "aliases": [
+                "Source_Network_Address",
+                {
+                  "name": "src_ip",
+                  "lossy": "CIM src_ip is derived from the event's network address fields"
+                },
+                {
+                  "name": "src",
+                  "lossy": "CIM src is derived from the event's network address or workstation fields"
+                }
+              ]
+            },
+            "src.port": {
+              "name": "IpPort",
+              "aliases": [
+                "Source_Port"
+              ]
+            },
+            "src.workstation": {
+              "name": "WorkstationName",
+              "aliases": [
+                "Workstation_Name"
+              ]
+            },
+            "process.path": {
+              "name": "NewProcessName",
+              "aliases": [
+                "New_Process_Name"
+              ]
+            },
+            "process.command_line": {
+              "name": "CommandLine",
+              "aliases": [
+                "Process_Command_Line"
+              ]
+            },
+            "parent.path": {
+              "name": "ParentProcessName",
+              "aliases": [
+                "Creator_Process_Name"
+              ]
+            },
+            "service.name": {
+              "name": "ServiceName",
+              "aliases": [
+                "Service_Name"
+              ]
+            },
+            "service.file": {
+              "name": "ServiceFileName",
+              "aliases": [
+                "Service_File_Name"
+              ]
+            },
+            "ticket.encryption_type": {
+              "name": "TicketEncryptionType",
+              "aliases": [
+                "Ticket_Encryption_Type"
+              ]
+            },
+            "ticket.options": {
+              "name": "TicketOptions",
+              "aliases": [
+                "Ticket_Options"
+              ]
+            },
+            "share.name": {
+              "name": "ShareName",
+              "aliases": [
+                "Share_Name"
+              ]
+            },
+            "share.path": {
+              "name": "ShareLocalPath",
+              "aliases": [
+                "Share_Path"
+              ]
+            },
+            "object.name": {
+              "name": "ObjectName",
+              "aliases": [
+                "Object_Name"
+              ]
+            },
+            "object.type": {
+              "name": "ObjectType",
+              "aliases": [
+                "Object_Type"
+              ]
+            },
+            "access.mask": {
+              "name": "AccessMask",
+              "aliases": [
+                "Access_Mask"
+              ]
+            },
+            "member.name": "MemberName",
+            "member.sid": "MemberSid",
+            "privilege.list": {
+              "name": "PrivilegeList",
+              "aliases": [
+                "Privileges"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

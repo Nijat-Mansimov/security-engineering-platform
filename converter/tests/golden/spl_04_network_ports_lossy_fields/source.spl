@@ -1,0 +1,1 @@
+tag=network tag=communicate dest_port IN (4444, 1337) transport=tcp NOT dest_ip="10.*" | table src_ip, dest_ip, dest_port

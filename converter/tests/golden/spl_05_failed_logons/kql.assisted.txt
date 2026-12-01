@@ -1,0 +1,4 @@
+SecurityEvent
+| where EventID == 4625
+| summarize failures = count() by TargetUserName, IpAddress
+| where failures > 20

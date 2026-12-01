@@ -1,0 +1,1 @@
+source="XmlWinEventLog:Security" EventCode=4625 LogonType IN (3, 10) | stats count AS count_ BY TargetUserName, IpAddress | search count_>20

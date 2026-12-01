@@ -1,0 +1,1 @@
+tag=process tag=report process_name="*.scr" | where match(process_path, "^C:\\\\Users\\\\") | eval Summary=(dest.":".lower(process_name)) | table Summary, process | head 100

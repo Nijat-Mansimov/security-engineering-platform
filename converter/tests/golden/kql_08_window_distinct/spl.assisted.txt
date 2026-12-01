@@ -1,0 +1,1 @@
+tag=network tag=communicate earliest=-7d dest_port=3389 | where transport=="tcp" | stats count BY dvc, dest_ip | fields - count

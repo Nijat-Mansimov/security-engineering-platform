@@ -1,0 +1,1 @@
+tag=process tag=report process_name="rclone.exe" | dedup dest | rename dest AS Host | table Host, process

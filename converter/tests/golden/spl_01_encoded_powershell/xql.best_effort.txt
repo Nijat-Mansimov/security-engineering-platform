@@ -1,0 +1,3 @@
+config case_sensitive = false
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and action_process_image_name = "powershell.exe" and (action_process_image_command_line contains "-enc " or action_process_image_command_line contains "-EncodedCommand")

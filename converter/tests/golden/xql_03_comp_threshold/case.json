@@ -1,0 +1,46 @@
+{
+  "description": "count_distinct threshold, sort, limit",
+  "source": "cortex-xsiam:xql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.field_unmapped"
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.field_passthrough"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.field_passthrough"
+        ]
+      }
+    },
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    }
+  }
+}

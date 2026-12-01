@@ -1,0 +1,1 @@
+tag=network tag=communicate dest_port IN (4444, 1337) | where transport=="tcp" | table dvc, dest_ip, dest_port

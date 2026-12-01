@@ -1,0 +1,40 @@
+{
+  "description": "Time window, dedup (latest per key) and head",
+  "source": "splunk:spl",
+  "expect": {
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+DeviceProcessEvents
+| where FileName =~ "psexec.exe"
+| summarize hosts = dcount(DeviceName), runs = count() by AccountName
+| where hosts > 5

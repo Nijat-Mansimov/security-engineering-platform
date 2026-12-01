@@ -1,0 +1,1 @@
+tag=process tag=report process_path="*\\temp\\*" process="*-c \"iex*"

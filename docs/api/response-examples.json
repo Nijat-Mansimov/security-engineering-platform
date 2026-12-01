@@ -1,0 +1,2788 @@
+{
+  "capturedAt": "2026-11-23T11:18:34.430Z",
+  "note": "Real responses from the local stack (arrays trimmed to 2 items, one-time secrets replaced). Keys: \"<METHOD> <path template>\".",
+  "examples": {
+    "GET /auth/sso?workspace={slug} (rejected: no SSO configured)": {
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Single sign-on is not configured for this workspace",
+          "requestId": "abb7fe5c-1b40-4fd1-a8d2-9a479b3bf826"
+        }
+      }
+    },
+    "GET /conversions/dialects": {
+      "status": 200,
+      "response": {
+        "dialects": [
+          {
+            "id": "cortex-xsiam:xql",
+            "name": "Cortex XSIAM XQL",
+            "language": "xql",
+            "aliases": [
+              "cortex-xdr:xql"
+            ],
+            "source": true,
+            "target": true
+          },
+          {
+            "id": "splunk:spl",
+            "name": "Splunk SPL",
+            "language": "spl",
+            "aliases": [],
+            "source": true,
+            "target": true
+          }
+        ],
+        "modes": [
+          "strict",
+          "assisted"
+        ]
+      }
+    },
+    "GET /integrations/providers": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "key": "splunk",
+            "name": "Splunk Enterprise / Splunk Cloud",
+            "vendor": "Splunk",
+            "capabilities": [
+              "rule.read",
+              "rule.create"
+            ],
+            "dialects": [
+              "splunk:spl"
+            ],
+            "credentialKinds": [
+              {
+                "kind": "splunk_token",
+                "description": "Splunk authentication token"
+              }
+            ],
+            "executionModes": [
+              "DIRECT",
+              "CONNECTOR"
+            ],
+            "configSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "baseUrl": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "format": "uri"
+                },
+                "app": {
+                  "default": "search",
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.-]{1,80}$"
+                },
+                "owner": {
+                  "default": "nobody",
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.@-]{1,80}$"
+                },
+                "cronSchedule": {
+                  "default": "*/15 * * * *",
+                  "type": "string",
+                  "pattern": "^[0-9*/,\\- ]{9,64}$"
+                },
+                "earliestTime": {
+                  "default": "-20m",
+                  "type": "string",
+                  "pattern": "^[-+@a-zA-Z0-9]{1,32}$"
+                },
+                "latestTime": {
+                  "default": "now",
+                  "type": "string",
+                  "pattern": "^[-+@a-zA-Z0-9]{1,32}$"
+                },
+                "caCertificate": {
+                  "type": "string",
+                  "maxLength": 16384
+                }
+              },
+              "required": [
+                "baseUrl"
+              ],
+              "additionalProperties": false
+            },
+            "notes": [
+              "Verified against a contract stub of the Splunk REST API, not against a live Splunk instance.",
+              "Rules are stored as scheduled saved searches named \"SEP-<rule id>\" in the configured app."
+            ]
+          },
+          {
+            "key": "cortex-xsiam",
+            "name": "Cortex XSIAM",
+            "vendor": "Palo Alto Networks",
+            "capabilities": [
+              "rule.read",
+              "rule.create"
+            ],
+            "dialects": [
+              "cortex-xsiam:xql"
+            ],
+            "credentialKinds": [
+              {
+                "kind": "xsiam_api_key",
+                "description": "Cortex XSIAM API key"
+              }
+            ],
+            "executionModes": [
+              "DIRECT",
+              "CONNECTOR"
+            ],
+            "configSchema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "object",
+              "properties": {
+                "baseUrl": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "format": "uri"
+                },
+                "apiKeyId": {
+                  "type": "string",
+                  "pattern": "^[0-9]{1,10}$"
+                },
+                "keyType": {
+                  "default": "advanced",
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "advanced"
+                  ]
+                },
+                "schedule": {
+                  "default": "10 minutes",
+                  "type": "string",
+                  "pattern": "^[0-9]{1,3} (minutes|hours?)$"
+                },
+                "searchWindow": {
+                  "default": "20 minutes",
+                  "type": "string",
+                  "pattern": "^[0-9]{1,3} (minutes|hours?|days?)$"
+                },
+                "timezone": {
+                  "default": "UTC",
+                  "type": "string",
+                  "pattern": "^[A-Za-z_/+-]{1,64}$"
+                },
+                "alertCategory": {
+                  "default": "OTHER",
+                  "type": "string",
+                  "pattern": "^[A-Z_]{1,64}$"
+                },
+                "caCertificate": {
+                  "type": "string",
+                  "maxLength": 16384
+                }
+              },
+              "required": [
+                "baseUrl",
+                "apiKeyId"
+              ],
+              "additionalProperties": false
+            },
+            "notes": [
+              "Verified against a contract stub of the XSIAM public API, not against a live tenant.",
+              "No parse-only endpoint exists; XQL syntax is validated by the platform converter."
+            ]
+          }
+        ]
+      }
+    },
+    "GET /mitre/tactics": {
+      "status": 200,
+      "response": {
+        "version": "19.2",
+        "items": [
+          {
+            "id": "TA0043",
+            "shortName": "reconnaissance",
+            "name": "Reconnaissance"
+          },
+          {
+            "id": "TA0042",
+            "shortName": "resource-development",
+            "name": "Resource Development"
+          }
+        ]
+      }
+    },
+    "GET /mitre/techniques?tactic=credential-access": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "T1003",
+            "name": "OS Credential Dumping",
+            "parentId": null,
+            "tactics": [
+              "credential-access"
+            ],
+            "platforms": [
+              "Linux",
+              "Windows"
+            ]
+          },
+          {
+            "id": "T1003.001",
+            "name": "LSASS Memory",
+            "parentId": "T1003",
+            "tactics": [
+              "credential-access"
+            ],
+            "platforms": [
+              "Windows"
+            ]
+          }
+        ],
+        "nextCursor": "eyJwIjoyfQ"
+      }
+    },
+    "GET /plans": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "key": "community",
+            "name": "Community",
+            "description": "Individuals and small teams getting started",
+            "trialDays": 0,
+            "priceMonthlyCents": 0,
+            "currency": "USD",
+            "entitlements": {
+              "api.service_accounts": 0,
+              "deployments.advanced": 0,
+              "git.dedicated_instance": 0,
+              "security.mfa_enforcement": 0,
+              "identity.scim": 0,
+              "sso.enterprise": 0,
+              "audit.retention_days": 30,
+              "connectors.max": 1,
+              "integrations.max": 2,
+              "storage.bytes": 1073741824,
+              "api.requests.monthly": 100000,
+              "conversions.monthly": 200,
+              "repositories.private.max": 10,
+              "seats.max": 5
+            }
+          },
+          {
+            "key": "team",
+            "name": "Team",
+            "description": "SOC and detection-engineering teams",
+            "trialDays": 14,
+            "priceMonthlyCents": 4900,
+            "currency": "USD",
+            "entitlements": {
+              "api.service_accounts": 20,
+              "deployments.advanced": 1,
+              "git.dedicated_instance": 0,
+              "security.mfa_enforcement": 1,
+              "identity.scim": 0,
+              "sso.enterprise": 0,
+              "audit.retention_days": 365,
+              "connectors.max": 10,
+              "integrations.max": 20,
+              "storage.bytes": 53687091200,
+              "api.requests.monthly": 2000000,
+              "conversions.monthly": 10000,
+              "repositories.private.max": 200,
+              "seats.max": 50
+            }
+          }
+        ]
+      }
+    },
+    "GET /repositories/by-path/{owner}/{name}": {
+      "status": 200,
+      "response": {
+        "id": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+        "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "owner": "ex-c6443b",
+        "name": "detections",
+        "fullName": "ex-c6443b/detections",
+        "description": "Production detections",
+        "visibility": "PRIVATE",
+        "status": "ACTIVE",
+        "defaultBranch": "main",
+        "forkedFromId": null,
+        "cloneUrls": {
+          "https": "http://localhost:13000/git/ex-c6443b/detections.git",
+          "ssh": "ssh://git@localhost:12222/ex-c6443b/detections.git"
+        },
+        "createdAt": "2026-11-23T11:18:26.053Z",
+        "updatedAt": "2026-11-23T11:18:26.309Z"
+      }
+    },
+    "GET /roles": {
+      "status": 200,
+      "response": [
+        {
+          "key": "organization.admin",
+          "name": "Organization administrator",
+          "description": "Manages one organization, its teams, repositories and rules",
+          "scope": "ORGANIZATION",
+          "permissions": [
+            "connector.manage",
+            "connector.read"
+          ]
+        },
+        {
+          "key": "organization.deployment_approver",
+          "name": "Deployment approver",
+          "description": "Reviews and approves rule deployments in one organization",
+          "scope": "ORGANIZATION",
+          "permissions": [
+            "connector.read",
+            "deployment.approve"
+          ]
+        }
+      ]
+    },
+    "GET /search/repositories?q={query}": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "e77201e2-be7f-45a7-bf51-b1770c0fde8c",
+            "tenantId": "ed8075ba-2cc5-4e2c-8ea7-c7d3a3d0c4bc",
+            "organizationId": "0d998427-c58c-4fd1-a404-1531ed0ef21d",
+            "owner": "rls-t2-c7ad17",
+            "name": "public-rules",
+            "fullName": "rls-t2-c7ad17/public-rules",
+            "description": null,
+            "visibility": "PUBLIC",
+            "status": "ACTIVE",
+            "defaultBranch": "main",
+            "forkedFromId": null,
+            "cloneUrls": {
+              "https": "http://localhost:13000/git/rls-t2-c7ad17/public-rules.git",
+              "ssh": "ssh://git@localhost:12222/rls-t2-c7ad17/public-rules.git"
+            },
+            "createdAt": "2026-11-21T22:27:49.999Z",
+            "updatedAt": "2026-11-21T22:27:49.999Z"
+          },
+          {
+            "id": "f62744ba-22af-4f1b-a493-2827b09750d6",
+            "tenantId": "3a190254-dc5a-4b46-824d-d8dbba82b8cc",
+            "organizationId": "38b550fc-0e26-40d3-853b-035f291c8441",
+            "owner": "gitcarol-cf05a609",
+            "name": "shared-rules",
+            "fullName": "gitcarol-cf05a609/shared-rules",
+            "description": null,
+            "visibility": "PUBLIC",
+            "status": "ACTIVE",
+            "defaultBranch": "main",
+            "forkedFromId": null,
+            "cloneUrls": {
+              "https": "http://localhost:13000/git/gitcarol-cf05a609/shared-rules.git",
+              "ssh": "ssh://git@localhost:12222/gitcarol-cf05a609/shared-rules.git"
+            },
+            "createdAt": "2026-11-21T22:27:34.406Z",
+            "updatedAt": "2026-11-21T22:27:34.604Z"
+          }
+        ],
+        "nextCursor": "eyJwIjoyfQ"
+      }
+    },
+    "GET /tenants": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "35e91787-3d5f-429f-8e0d-a8d17e5cd234",
+            "slug": "exowner-f25a5fe9",
+            "name": "exowner Test",
+            "kind": "INDIVIDUAL",
+            "status": "ACTIVE",
+            "createdAt": "2026-11-23T11:18:24.518Z"
+          },
+          {
+            "id": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+            "slug": "ex-c6443b",
+            "name": "Example SOC",
+            "kind": "TEAM",
+            "status": "ACTIVE",
+            "createdAt": "2026-11-23T11:18:24.666Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}": {
+      "status": 200,
+      "response": {
+        "id": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+        "slug": "ex-c6443b",
+        "name": "Example SOC",
+        "kind": "TEAM",
+        "status": "ACTIVE",
+        "createdAt": "2026-11-23T11:18:24.666Z"
+      }
+    },
+    "GET /tenants/{tenantId}/audit-logs": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "bfe4b4f5-2300-4bb2-83d7-482d109aa097",
+            "action": "team.member.added",
+            "actorUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "targetType": "team",
+            "targetId": "0d66d6b7-5925-450e-94ed-9a54adc0318e",
+            "requestId": "fcb72a41-c04d-43c0-a526-33cdd9216c18",
+            "metadata": {
+              "userId": "634285c3-f812-4b31-84ad-0de13598b399"
+            },
+            "createdAt": "2026-11-23T11:18:25.062Z"
+          },
+          {
+            "id": "6af46553-8a5c-4fcf-94d8-4acf1544ef84",
+            "action": "team.created",
+            "actorUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "targetType": "team",
+            "targetId": "0d66d6b7-5925-450e-94ed-9a54adc0318e",
+            "requestId": "3be0b3df-22a4-4bfa-b068-1fd456f7221e",
+            "metadata": {
+              "slug": "detection",
+              "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6"
+            },
+            "createdAt": "2026-11-23T11:18:24.987Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/audit-logs (member without permission → 403)": {
+      "status": 403,
+      "response": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Forbidden",
+          "requestId": "73f44dc6-d453-416e-a755-9659a9767fa1"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/members": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "user": {
+              "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+              "username": "exowner-f25a5fe9",
+              "displayName": "exowner Test"
+            },
+            "status": "ACTIVE",
+            "roles": [
+              {
+                "id": "c0cb0315-1e21-4f24-b633-3e945503915d",
+                "roleKey": "tenant.owner",
+                "scope": "TENANT",
+                "principalType": "user",
+                "principalId": "60441c1d-6859-43a6-8087-6279ba77405d",
+                "organizationId": null,
+                "teamId": null,
+                "repositoryId": null,
+                "createdAt": "2026-11-23T11:18:24.668Z"
+              },
+              {
+                "id": "351651ab-1a76-447e-8f08-a05169e0e6f0",
+                "roleKey": "organization.admin",
+                "scope": "ORGANIZATION",
+                "principalType": "user",
+                "principalId": "60441c1d-6859-43a6-8087-6279ba77405d",
+                "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+                "teamId": null,
+                "repositoryId": null,
+                "createdAt": "2026-11-23T11:18:24.668Z"
+              }
+            ],
+            "joinedAt": "2026-11-23T11:18:24.668Z"
+          },
+          {
+            "user": {
+              "id": "634285c3-f812-4b31-84ad-0de13598b399",
+              "username": "exmember-85f965c5",
+              "displayName": "exmember Test"
+            },
+            "status": "ACTIVE",
+            "roles": [
+              {
+                "id": "a9e1a464-7b0c-4e1e-b316-16082dc2877e",
+                "roleKey": "tenant.member",
+                "scope": "TENANT",
+                "principalType": "user",
+                "principalId": "634285c3-f812-4b31-84ad-0de13598b399",
+                "organizationId": null,
+                "teamId": null,
+                "repositoryId": null,
+                "createdAt": "2026-11-23T11:18:24.887Z"
+              }
+            ],
+            "joinedAt": "2026-11-23T11:18:24.886Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+            "slug": "ex-c6443b",
+            "name": "Example SOC",
+            "description": null,
+            "createdAt": "2026-11-23T11:18:24.667Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}": {
+      "status": 200,
+      "response": {
+        "id": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+        "slug": "ex-c6443b",
+        "name": "Example SOC",
+        "description": null,
+        "createdAt": "2026-11-23T11:18:24.667Z"
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/connectors": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "e1e8f009-c503-4229-8e63-bee2b6ed1fa3",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "name": "dc1-agent",
+            "description": "Data centre 1",
+            "status": "ACTIVE",
+            "health": "PENDING",
+            "lastSeenAt": null,
+            "healthChangedAt": null,
+            "createdAt": "2026-11-23T11:18:34.161Z",
+            "updatedAt": "2026-11-23T11:18:34.161Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/connectors/{connectorId}": {
+      "status": 200,
+      "response": {
+        "id": "e1e8f009-c503-4229-8e63-bee2b6ed1fa3",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "name": "dc1-agent",
+        "description": "Data centre 1",
+        "status": "ACTIVE",
+        "health": "PENDING",
+        "lastSeenAt": null,
+        "healthChangedAt": null,
+        "createdAt": "2026-11-23T11:18:34.161Z",
+        "updatedAt": "2026-11-23T11:18:34.161Z",
+        "instances": []
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/connectors/{connectorId}/jobs": {
+      "status": 200,
+      "response": {
+        "items": [],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/conversions": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "792dad72-3e97-459e-90b8-07770d658035",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "sourceDialect": "microsoft-sentinel:kql",
+            "targetDialect": "splunk:spl",
+            "mode": "strict",
+            "status": "SUCCEEDED",
+            "source": {
+              "type": "query"
+            },
+            "sourceQuery": "DeviceProcessEvents\n| where FileName =~ \"powershell.exe\" and ProcessCommandLine contains \"-enc\"",
+            "fieldMappingSetId": null,
+            "options": {
+              "xqlCaseSensitive": null
+            },
+            "errorCode": null,
+            "createdByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "createdAt": "2026-11-23T11:18:33.581Z",
+            "startedAt": "2026-11-23T11:18:33.586Z",
+            "completedAt": "2026-11-23T11:18:33.599Z",
+            "result": {
+              "status": "SUCCEEDED",
+              "method": "deterministic",
+              "query": "tag=process tag=report process_name=\"powershell.exe\" process=\"*-enc*\"",
+              "warnings": [],
+              "unsupported": [],
+              "fieldMappings": [
+                {
+                  "status": "mapped",
+                  "sourceField": "FileName",
+                  "targetField": "process_name",
+                  "canonicalField": "process.name"
+                },
+                {
+                  "status": "mapped",
+                  "sourceField": "ProcessCommandLine",
+                  "targetField": "process",
+                  "canonicalField": "process.command_line"
+                }
+              ],
+              "semanticDifferences": [],
+              "validation": {
+                "diagnostics": [],
+                "targetSyntaxValid": true,
+                "roundTripEquivalent": true
+              },
+              "reviewRequired": false,
+              "error": null,
+              "logicalSource": "edr.process",
+              "ai": null,
+              "engineVersion": "0.2.0",
+              "profile": {
+                "name": "default",
+                "version": "2026.11.1"
+              },
+              "createdAt": "2026-11-23T11:18:33.598Z"
+            }
+          },
+          {
+            "id": "7fa095cc-7896-4cb6-89db-3805d5879a4e",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "sourceDialect": "splunk:spl",
+            "targetDialect": "cortex-xsiam:xql",
+            "mode": "strict",
+            "status": "FAILED",
+            "source": {
+              "type": "query"
+            },
+            "sourceQuery": "index=windows EventCode=4625 | stats count by user",
+            "fieldMappingSetId": null,
+            "options": {
+              "xqlCaseSensitive": null
+            },
+            "errorCode": "mapping.source_unmapped",
+            "createdByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "createdAt": "2026-11-23T11:18:33.494Z",
+            "startedAt": "2026-11-23T11:18:33.513Z",
+            "completedAt": "2026-11-23T11:18:33.530Z",
+            "result": {
+              "status": "FAILED",
+              "method": "none",
+              "query": null,
+              "warnings": [],
+              "unsupported": [],
+              "fieldMappings": [],
+              "semanticDifferences": [],
+              "validation": {
+                "diagnostics": [],
+                "targetSyntaxValid": null,
+                "roundTripEquivalent": null
+              },
+              "reviewRequired": true,
+              "error": {
+                "code": "mapping.source_unmapped",
+                "message": "The query's data source does not match any source in the mapping profile (check the dataset/table/index and the selecting conditions, or add a source override)",
+                "severity": "error"
+              },
+              "logicalSource": null,
+              "ai": null,
+              "engineVersion": "0.2.0",
+              "profile": {
+                "name": "default",
+                "version": "2026.11.1"
+              },
+              "createdAt": "2026-11-23T11:18:33.530Z"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/conversions/{conversionId} (failed: unmapped field)": {
+      "status": 200,
+      "response": {
+        "id": "7fa095cc-7896-4cb6-89db-3805d5879a4e",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "sourceDialect": "splunk:spl",
+        "targetDialect": "cortex-xsiam:xql",
+        "mode": "strict",
+        "status": "FAILED",
+        "source": {
+          "type": "query"
+        },
+        "sourceQuery": "index=windows EventCode=4625 | stats count by user",
+        "fieldMappingSetId": null,
+        "options": {
+          "xqlCaseSensitive": null
+        },
+        "errorCode": "mapping.source_unmapped",
+        "createdByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "createdAt": "2026-11-23T11:18:33.494Z",
+        "startedAt": "2026-11-23T11:18:33.513Z",
+        "completedAt": "2026-11-23T11:18:33.530Z",
+        "result": {
+          "status": "FAILED",
+          "method": "none",
+          "query": null,
+          "warnings": [],
+          "unsupported": [],
+          "fieldMappings": [],
+          "semanticDifferences": [],
+          "validation": {
+            "diagnostics": [],
+            "targetSyntaxValid": null,
+            "roundTripEquivalent": null
+          },
+          "reviewRequired": true,
+          "error": {
+            "code": "mapping.source_unmapped",
+            "message": "The query's data source does not match any source in the mapping profile (check the dataset/table/index and the selecting conditions, or add a source override)",
+            "severity": "error"
+          },
+          "logicalSource": null,
+          "ai": null,
+          "engineVersion": "0.2.0",
+          "profile": {
+            "name": "default",
+            "version": "2026.11.1"
+          },
+          "createdAt": "2026-11-23T11:18:33.530Z"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/conversions/{conversionId} (succeeded)": {
+      "status": 200,
+      "response": {
+        "id": "792dad72-3e97-459e-90b8-07770d658035",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "sourceDialect": "microsoft-sentinel:kql",
+        "targetDialect": "splunk:spl",
+        "mode": "strict",
+        "status": "SUCCEEDED",
+        "source": {
+          "type": "query"
+        },
+        "sourceQuery": "DeviceProcessEvents\n| where FileName =~ \"powershell.exe\" and ProcessCommandLine contains \"-enc\"",
+        "fieldMappingSetId": null,
+        "options": {
+          "xqlCaseSensitive": null
+        },
+        "errorCode": null,
+        "createdByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "createdAt": "2026-11-23T11:18:33.581Z",
+        "startedAt": "2026-11-23T11:18:33.586Z",
+        "completedAt": "2026-11-23T11:18:33.599Z",
+        "result": {
+          "status": "SUCCEEDED",
+          "method": "deterministic",
+          "query": "tag=process tag=report process_name=\"powershell.exe\" process=\"*-enc*\"",
+          "warnings": [],
+          "unsupported": [],
+          "fieldMappings": [
+            {
+              "status": "mapped",
+              "sourceField": "FileName",
+              "targetField": "process_name",
+              "canonicalField": "process.name"
+            },
+            {
+              "status": "mapped",
+              "sourceField": "ProcessCommandLine",
+              "targetField": "process",
+              "canonicalField": "process.command_line"
+            }
+          ],
+          "semanticDifferences": [],
+          "validation": {
+            "diagnostics": [],
+            "targetSyntaxValid": true,
+            "roundTripEquivalent": true
+          },
+          "reviewRequired": false,
+          "error": null,
+          "logicalSource": "edr.process",
+          "ai": null,
+          "engineVersion": "0.2.0",
+          "profile": {
+            "name": "default",
+            "version": "2026.11.1"
+          },
+          "createdAt": "2026-11-23T11:18:33.598Z"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/deployment-policy": {
+      "status": 200,
+      "response": {
+        "id": "e7d43928-76f0-4dc5-a82e-9b0f11eafcf4",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "productionApprovals": 1,
+        "nonProductionApprovals": 0,
+        "allowSelfApprovalNonProduction": false,
+        "allowWarningRules": false,
+        "deploymentsEnabled": true,
+        "version": 1,
+        "updatedByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "updatedAt": "2026-11-23T11:18:33.923Z"
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/deployments": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "00be9af4-3f7b-4c27-9e89-cbca1639c3fc",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "integrationId": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+            "action": "DEPLOY",
+            "operation": "deploy",
+            "status": "PENDING_APPROVAL",
+            "environment": "PRODUCTION",
+            "executionMode": "DIRECT",
+            "rule": {
+              "repositoryId": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+              "ruleId": "3c7b2ca0-853b-4895-bebb-e82e5ee7d55b",
+              "uid": "7c9e2f41-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+              "name": "Many failed logons",
+              "severity": "MEDIUM",
+              "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+              "blobSha": "c4da5022c6cf577a062cc197bb1c4389911a614e",
+              "dialect": "splunk:spl",
+              "query": "index=windows EventCode=4625 | stats count by user | where count > 20\n"
+            },
+            "rollbackOfId": null,
+            "requiredApprovals": 1,
+            "allowSelfApproval": false,
+            "approvals": [],
+            "requestedByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "externalId": null,
+            "errorCode": null,
+            "attempts": 0,
+            "createdAt": "2026-11-23T11:18:33.976Z",
+            "approvedAt": null,
+            "startedAt": null,
+            "completedAt": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/deployments/{deploymentId}": {
+      "status": 200,
+      "response": {
+        "id": "00be9af4-3f7b-4c27-9e89-cbca1639c3fc",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "integrationId": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "action": "DEPLOY",
+        "operation": "deploy",
+        "status": "PENDING_APPROVAL",
+        "environment": "PRODUCTION",
+        "executionMode": "DIRECT",
+        "rule": {
+          "repositoryId": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+          "ruleId": "3c7b2ca0-853b-4895-bebb-e82e5ee7d55b",
+          "uid": "7c9e2f41-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+          "name": "Many failed logons",
+          "severity": "MEDIUM",
+          "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+          "blobSha": "c4da5022c6cf577a062cc197bb1c4389911a614e",
+          "dialect": "splunk:spl",
+          "query": "index=windows EventCode=4625 | stats count by user | where count > 20\n"
+        },
+        "rollbackOfId": null,
+        "requiredApprovals": 1,
+        "allowSelfApproval": false,
+        "approvals": [],
+        "requestedByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "externalId": null,
+        "errorCode": null,
+        "attempts": 0,
+        "createdAt": "2026-11-23T11:18:33.976Z",
+        "approvedAt": null,
+        "startedAt": null,
+        "completedAt": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/deployments/{deploymentId}/logs": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "d08b185b-a65e-4b30-96b6-0d7157d3695e",
+            "level": "info",
+            "event": "deployment.requested",
+            "message": "Deployment requested",
+            "data": {
+              "environment": "PRODUCTION",
+              "requiredApprovals": 1
+            },
+            "createdAt": "2026-11-23T11:18:33.981Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/field-mappings": {
+      "status": 200,
+      "response": {
+        "items": [],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/integrations": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "name": "Splunk production",
+            "provider": "splunk",
+            "environment": "PRODUCTION",
+            "executionMode": "DIRECT",
+            "connectorId": null,
+            "config": {
+              "app": "search",
+              "owner": "nobody",
+              "baseUrl": "http://fake-siem:8088",
+              "latestTime": "now",
+              "cronSchedule": "*/15 * * * *",
+              "earliestTime": "-20m"
+            },
+            "status": "ACTIVE",
+            "health": "UNKNOWN",
+            "healthCheckedAt": null,
+            "capabilities": [
+              "rule.read",
+              "rule.create"
+            ],
+            "credential": null,
+            "version": 1,
+            "createdAt": "2026-11-23T11:18:33.760Z",
+            "updatedAt": "2026-11-23T11:18:33.760Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/integrations/{integrationId}": {
+      "status": 200,
+      "response": {
+        "id": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "name": "Splunk production",
+        "provider": "splunk",
+        "environment": "PRODUCTION",
+        "executionMode": "DIRECT",
+        "connectorId": null,
+        "config": {
+          "app": "search",
+          "owner": "nobody",
+          "baseUrl": "http://fake-siem:8088",
+          "latestTime": "now",
+          "cronSchedule": "*/15 * * * *",
+          "earliestTime": "-20m"
+        },
+        "status": "ACTIVE",
+        "health": "UNKNOWN",
+        "healthCheckedAt": null,
+        "capabilities": [
+          "rule.read",
+          "rule.create"
+        ],
+        "credential": {
+          "kind": "splunk_token",
+          "rotatedAt": "2026-11-23T11:18:33.816Z"
+        },
+        "version": 1,
+        "createdAt": "2026-11-23T11:18:33.760Z",
+        "updatedAt": "2026-11-23T11:18:33.816Z"
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/integrations/{integrationId}/events": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "38e62251-b85c-4fc0-8ba7-a5de19d06d75",
+            "type": "health.checked",
+            "actorUserId": null,
+            "data": {
+              "via": "direct",
+              "healthy": false,
+              "errorCode": "integration.auth_failed",
+              "correlationId": "2ae8c816-aaf6-4da3-875a-e7583df98901"
+            },
+            "createdAt": "2026-11-23T11:18:33.884Z"
+          },
+          {
+            "id": "a53e4c80-a030-48a6-9bd6-1dbd0fcabf0f",
+            "type": "credential.set",
+            "actorUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "data": {
+              "kind": "splunk_token",
+              "kekId": "k1"
+            },
+            "createdAt": "2026-11-23T11:18:33.817Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/repositories": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+            "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "owner": "ex-c6443b",
+            "name": "detections",
+            "fullName": "ex-c6443b/detections",
+            "description": "Production detections",
+            "visibility": "PRIVATE",
+            "status": "ACTIVE",
+            "defaultBranch": "main",
+            "forkedFromId": null,
+            "cloneUrls": {
+              "https": "http://localhost:13000/git/ex-c6443b/detections.git",
+              "ssh": "ssh://git@localhost:12222/ex-c6443b/detections.git"
+            },
+            "createdAt": "2026-11-23T11:18:26.053Z",
+            "updatedAt": "2026-11-23T11:18:26.309Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/teams": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "0d66d6b7-5925-450e-94ed-9a54adc0318e",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "slug": "detection",
+            "name": "Detection engineering",
+            "description": null,
+            "createdAt": "2026-11-23T11:18:24.984Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/teams/{teamId}/members": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "user": {
+              "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+              "username": "exowner-f25a5fe9",
+              "displayName": "exowner Test"
+            },
+            "addedAt": "2026-11-23T11:18:24.986Z"
+          },
+          {
+            "user": {
+              "id": "634285c3-f812-4b31-84ad-0de13598b399",
+              "username": "exmember-85f965c5",
+              "displayName": "exmember Test"
+            },
+            "addedAt": "2026-11-23T11:18:25.061Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/webhooks": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "7b36a9c3-a3c5-4569-96c8-e9434a957e80",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "url": "http://fake-siem:8088/webhooks/example",
+            "description": null,
+            "events": [
+              "deployment.succeeded",
+              "conversion.completed"
+            ],
+            "status": "ACTIVE",
+            "disabledReason": null,
+            "consecutiveFailures": 0,
+            "version": 1,
+            "createdAt": "2026-11-23T11:18:34.311Z",
+            "updatedAt": "2026-11-23T11:18:34.311Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/organizations/{organizationId}/webhooks/{webhookId}/deliveries": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "59660dd0-a829-481d-a494-e53ef730954f",
+            "eventId": "db401a1b-50b8-4ab4-bc51-e7255f81e492",
+            "eventType": "webhook.ping",
+            "status": "SUCCEEDED",
+            "attempts": 1,
+            "responseStatus": 200,
+            "errorCode": null,
+            "createdAt": "2026-11-23T11:18:34.376Z",
+            "lastAttemptAt": "2026-11-23T11:18:34.387Z",
+            "deliveredAt": "2026-11-23T11:18:34.387Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}": {
+      "status": 200,
+      "response": {
+        "id": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+        "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "owner": "ex-c6443b",
+        "name": "detections",
+        "fullName": "ex-c6443b/detections",
+        "description": "Production detections",
+        "visibility": "PRIVATE",
+        "status": "ACTIVE",
+        "defaultBranch": "main",
+        "forkedFromId": null,
+        "cloneUrls": {
+          "https": "http://localhost:13000/git/ex-c6443b/detections.git",
+          "ssh": "ssh://git@localhost:12222/ex-c6443b/detections.git"
+        },
+        "createdAt": "2026-11-23T11:18:26.053Z",
+        "updatedAt": "2026-11-23T11:18:26.309Z"
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId} (unknown id → 404)": {
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Not Found",
+          "requestId": "9419d234-ec12-408e-a1a6-4eedd884dce3"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/blob?path={path}": {
+      "status": 200,
+      "response": {
+        "ref": "main",
+        "path": "rules/windows/lsass.yml",
+        "name": "lsass.yml",
+        "sha": "283964bdaba9a91350ccaeb0df4ced52105b66dd",
+        "size": 577,
+        "binary": false,
+        "tooLarge": false,
+        "content": "schema: sep.detection/v1\nid: 3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b\nname: LSASS memory access\ndescription: Handle requests to lsass.exe by unusual processes\nauthor: SOC\nseverity: high\nstatus: stable\nquery:\n  language: xql\n  dialect: cortex-xsiam:xql\n  text: |\n    dataset = xdr_data\n    | filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\"\nplatforms: [cortex-xsiam]\nmitre:\n  techniques: [T1003.001]\ntelemetry: [process_access]\ndata_sources: [Cortex XDR Agent]\nfalse_positives: [EDR scanners]\nreferences: [https://attack.mitre.org/techniques/T1003/001/]\n",
+        "lastCommit": {
+          "sha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+          "message": "Add LSASS detection",
+          "committedAt": "2026-11-23T15:18:26+04:00"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/branch-protections": {
+      "status": 200,
+      "response": []
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/branches": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "name": "main",
+            "protected": false,
+            "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+            "commitMessage": "Add LSASS detection"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/commits": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "sha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+            "message": "Add LSASS detection\n",
+            "authorName": "SEP Test",
+            "authorEmail": "test@example.test",
+            "authoredAt": "2026-11-23T15:18:26+04:00",
+            "author": null,
+            "parents": [
+              "78824f8dec6eb78f1926c1be591bc50b0d493922"
+            ]
+          },
+          {
+            "sha": "78824f8dec6eb78f1926c1be591bc50b0d493922",
+            "message": "Initial commit\n",
+            "authorName": "sep-platform",
+            "authorEmail": "sep-platform@forgejo.internal",
+            "authoredAt": "2026-11-23T11:18:25Z",
+            "author": {
+              "id": null,
+              "username": "system"
+            },
+            "parents": []
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/commits/{sha}": {
+      "status": 200,
+      "response": {
+        "sha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+        "message": "Add LSASS detection\n",
+        "authorName": "SEP Test",
+        "authorEmail": "test@example.test",
+        "authoredAt": "2026-11-23T15:18:26+04:00",
+        "author": null,
+        "parents": [
+          "78824f8dec6eb78f1926c1be591bc50b0d493922"
+        ],
+        "additions": 35,
+        "deletions": 0,
+        "files": [
+          {
+            "path": "rules/splunk/failed_logons.yml",
+            "status": "added",
+            "additions": 15,
+            "deletions": 0
+          },
+          {
+            "path": "rules/windows/lsass.yml",
+            "status": "added",
+            "additions": 20,
+            "deletions": 0
+          }
+        ],
+        "diff": "diff --git a/rules/splunk/failed_logons.yml b/rules/splunk/failed_logons.yml\nnew file mode 100644\nindex 0000000..c4da502\n--- /dev/null\n+++ b/rules/splunk/failed_logons.yml\n@@ -0,0 +1,15 @@\n+schema: sep.detection/v1\n+id: 7c9e2f41-1a2b-4c3d-8e4f-5a6b7c8d9e0f\n+name: Many failed logons\n+description: More than 20 failed logons for one user in 5 minutes\n+author: SOC\n+severity: medium\n+status: test\n+query:\n+  language: spl\n+  dialect: splunk:spl\n+  text: |\n+    index=windows EventCode=4625 | stats count by user | where count > 20\n+platforms: [splunk]\n+mitre:\n+  techniques: [T1110]\ndiff --git a/rules/windows/lsass.yml b/rules/windows/lsass.yml\nnew file mode 100644\nindex 0000000..283964b\n--- /dev/null\n+++ b/rules/windows/lsass.yml\n@@ -0,0 +1,20 @@\n+schema: sep.detection/v1\n+id: 3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b\n+name: LSASS memory access\n+description: Handle requests to lsass.exe by unusual processes\n+author: SOC\n+severity: high\n+status: stable\n+query:\n+  language: xql\n+  dialect: cortex-xsiam:xql\n+  text: |\n+    dataset = xdr_data\n+    | filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\"\n+platforms: [cortex-xsiam]\n+mitre:\n+  techniques: [T1003.001]\n+telemetry: [process_access]\n+data_sources: [Cortex XDR Agent]\n+false_positives: [EDR scanners]\n+references: [https://attack.mitre.org/techniques/T1003/001/]\n",
+        "diffTruncated": false
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/files": {
+      "status": 200,
+      "response": {
+        "ref": "main",
+        "paths": [
+          "README.md",
+          "rules/splunk/failed_logons.yml"
+        ],
+        "truncated": false
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/issues": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "number": 2,
+            "title": "False positives from EDR scanner",
+            "body": "Tune exclusions.",
+            "state": "open",
+            "author": {
+              "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+              "username": "exowner-f25a5fe9"
+            },
+            "comments": 0,
+            "createdAt": "2026-11-23T11:18:32Z",
+            "updatedAt": "2026-11-23T11:18:32Z",
+            "closedAt": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/issues/{number}/comments": {
+      "status": 200,
+      "response": [
+        {
+          "id": 138,
+          "body": "Working on it.",
+          "author": {
+            "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "username": "exowner-f25a5fe9"
+          },
+          "createdAt": "2026-11-23T11:18:32Z"
+        }
+      ]
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/labels": {
+      "status": 200,
+      "response": [
+        {
+          "id": 25,
+          "name": "tuning",
+          "color": "#0e8a16",
+          "description": ""
+        }
+      ]
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/milestones": {
+      "status": 200,
+      "response": []
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/pulls": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "number": 1,
+            "title": "Raise LSASS severity",
+            "body": "Seen in the wild.",
+            "state": "open",
+            "author": {
+              "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+              "username": "exowner-f25a5fe9"
+            },
+            "head": "feature/tuning-2",
+            "headSha": "f3422a537a94bb49f15c8ef338467b349b3aaeb1",
+            "base": "main",
+            "mergeable": true,
+            "mergeCommitSha": null,
+            "mergedBy": null,
+            "mergedAt": null,
+            "createdAt": "2026-11-23T11:18:32Z",
+            "updatedAt": "2026-11-23T11:18:32Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/pulls/{number}": {
+      "status": 200,
+      "response": {
+        "number": 1,
+        "title": "Raise LSASS severity",
+        "body": "Seen in the wild.",
+        "state": "open",
+        "author": {
+          "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+          "username": "exowner-f25a5fe9"
+        },
+        "head": "feature/tuning-2",
+        "headSha": "f3422a537a94bb49f15c8ef338467b349b3aaeb1",
+        "base": "main",
+        "mergeable": true,
+        "mergeCommitSha": null,
+        "mergedBy": null,
+        "mergedAt": null,
+        "createdAt": "2026-11-23T11:18:32Z",
+        "updatedAt": "2026-11-23T11:18:32Z"
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/pulls/{number}/diff": {
+      "status": 200,
+      "response": {
+        "diff": "diff --git a/rules/windows/lsass.yml b/rules/windows/lsass.yml\nindex 283964b..7d31609 100644\n--- a/rules/windows/lsass.yml\n+++ b/rules/windows/lsass.yml\n@@ -3,7 +3,7 @@ id: 3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b\n name: LSASS memory access\n description: Handle requests to lsass.exe by unusual processes\n author: SOC\n-severity: high\n+severity: critical\n status: stable\n query:\n   language: xql\n",
+        "truncated": false
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/pulls/{number}/files": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "path": "rules/windows/lsass.yml",
+            "status": "changed",
+            "additions": 1,
+            "deletions": 1,
+            "previousPath": null
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/pulls/{number}/reviews": {
+      "status": 200,
+      "response": []
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/releases": {
+      "status": 200,
+      "response": {
+        "items": [],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/rules": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "3c7b2ca0-853b-4895-bebb-e82e5ee7d55b",
+            "ruleUid": "7c9e2f41-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+            "name": "Many failed logons",
+            "format": "SEP_DETECTION_V1",
+            "severity": "MEDIUM",
+            "status": "TEST",
+            "queryLanguage": "spl",
+            "dialect": "splunk:spl",
+            "path": "rules/splunk/failed_logons.yml",
+            "validationStatus": "VALID",
+            "deploymentStatus": "NOT_DEPLOYED",
+            "tactics": [
+              "TA0006"
+            ],
+            "techniques": [
+              "T1110"
+            ],
+            "currentCommitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+            "updatedAt": "2026-11-23T11:18:30.074Z"
+          },
+          {
+            "id": "5c19f1fb-6c70-4280-a096-2f2bf11c8895",
+            "ruleUid": "3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b",
+            "name": "LSASS memory access",
+            "format": "SEP_DETECTION_V1",
+            "severity": "HIGH",
+            "status": "STABLE",
+            "queryLanguage": "xql",
+            "dialect": "cortex-xsiam:xql",
+            "path": "rules/windows/lsass.yml",
+            "validationStatus": "VALID",
+            "deploymentStatus": "NOT_DEPLOYED",
+            "tactics": [
+              "TA0006"
+            ],
+            "techniques": [
+              "T1003.001"
+            ],
+            "currentCommitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+            "updatedAt": "2026-11-23T11:18:30.074Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/rules/{ruleId}": {
+      "status": 200,
+      "response": {
+        "id": "5c19f1fb-6c70-4280-a096-2f2bf11c8895",
+        "ruleUid": "3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b",
+        "name": "LSASS memory access",
+        "format": "SEP_DETECTION_V1",
+        "severity": "HIGH",
+        "status": "STABLE",
+        "queryLanguage": "xql",
+        "dialect": "cortex-xsiam:xql",
+        "path": "rules/windows/lsass.yml",
+        "validationStatus": "VALID",
+        "deploymentStatus": "NOT_DEPLOYED",
+        "tactics": [
+          "TA0006"
+        ],
+        "techniques": [
+          "T1003.001"
+        ],
+        "currentCommitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+        "updatedAt": "2026-11-23T11:18:30.074Z",
+        "description": "Handle requests to lsass.exe by unusual processes",
+        "author": "SOC",
+        "category": null,
+        "queryText": "dataset = xdr_data\n| filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\"\n",
+        "platforms": [
+          "cortex-xsiam"
+        ],
+        "telemetry": [
+          "process_access"
+        ],
+        "dataSources": [
+          "Cortex XDR Agent"
+        ],
+        "tags": [],
+        "falsePositives": [
+          "EDR scanners"
+        ],
+        "references": [
+          "https://attack.mitre.org/techniques/T1003/001/"
+        ],
+        "validationIssues": [],
+        "repository": {
+          "id": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+          "fullName": "ex-c6443b/detections"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/rules/{ruleId}/versions": {
+      "status": 200,
+      "response": [
+        {
+          "id": "13149f40-61e9-422f-83ba-1aec95de487e",
+          "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+          "path": "rules/windows/lsass.yml",
+          "validationStatus": "VALID",
+          "validationIssues": [],
+          "document": {
+            "uid": "3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b",
+            "name": "LSASS memory access",
+            "tags": [],
+            "query": {
+              "text": "dataset = xdr_data\n| filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\"\n",
+              "dialect": "cortex-xsiam:xql",
+              "language": "xql"
+            },
+            "author": "SOC",
+            "format": "sep.detection/v1",
+            "status": "stable",
+            "tactics": [
+              "TA0006"
+            ],
+            "category": null,
+            "severity": "high",
+            "platforms": [
+              "cortex-xsiam"
+            ],
+            "telemetry": [
+              "process_access"
+            ],
+            "references": [
+              "https://attack.mitre.org/techniques/T1003/001/"
+            ],
+            "techniques": [
+              "T1003.001"
+            ],
+            "dataSources": [
+              "Cortex XDR Agent"
+            ],
+            "description": "Handle requests to lsass.exe by unusual processes",
+            "falsePositives": [
+              "EDR scanners"
+            ]
+          },
+          "createdAt": "2026-11-23T11:18:30.072Z"
+        }
+      ]
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/rules/index-status": {
+      "status": 200,
+      "response": {
+        "status": "INDEXING",
+        "commitSha": "78824f8dec6eb78f1926c1be591bc50b0d493922",
+        "indexedAt": "2026-11-23T11:18:26.417Z",
+        "report": {
+          "rules": 0,
+          "changed": 0,
+          "deleted": 0,
+          "commitSha": "78824f8dec6eb78f1926c1be591bc50b0d493922",
+          "truncated": false,
+          "candidates": 0,
+          "duplicates": [],
+          "invalidFiles": []
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/rules/validation": {
+      "status": 200,
+      "response": {
+        "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+        "truncated": false,
+        "summary": {
+          "files": 2,
+          "valid": 2,
+          "warning": 0,
+          "invalid": 0
+        },
+        "files": [
+          {
+            "path": "rules/splunk/failed_logons.yml",
+            "ruleUid": "7c9e2f41-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+            "name": "Many failed logons",
+            "validationStatus": "VALID",
+            "issues": []
+          },
+          {
+            "path": "rules/windows/lsass.yml",
+            "ruleUid": "3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b",
+            "name": "LSASS memory access",
+            "validationStatus": "VALID",
+            "issues": []
+          }
+        ]
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/star": {
+      "status": 200,
+      "response": {
+        "starred": true
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/stargazers": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "username": "exowner-f25a5fe9"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/subscription": {
+      "status": 200,
+      "response": {
+        "watching": false
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/tags": {
+      "status": 200,
+      "response": {
+        "items": [],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/tree": {
+      "status": 200,
+      "response": {
+        "ref": "main",
+        "path": "",
+        "entries": [
+          {
+            "name": "rules",
+            "path": "rules",
+            "type": "dir",
+            "size": 0,
+            "lastCommit": {
+              "sha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+              "message": "Add LSASS detection",
+              "committedAt": "2026-11-23T15:18:26+04:00"
+            }
+          },
+          {
+            "name": "README.md",
+            "path": "README.md",
+            "type": "file",
+            "size": 35,
+            "lastCommit": {
+              "sha": "78824f8dec6eb78f1926c1be591bc50b0d493922",
+              "message": "Initial commit",
+              "committedAt": "2026-11-23T11:18:25Z"
+            }
+          }
+        ]
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/tree?path={path}": {
+      "status": 200,
+      "response": {
+        "ref": "main",
+        "path": "rules/windows",
+        "entries": [
+          {
+            "name": "lsass.yml",
+            "path": "rules/windows/lsass.yml",
+            "type": "file",
+            "size": 577,
+            "lastCommit": {
+              "sha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+              "message": "Add LSASS detection",
+              "committedAt": "2026-11-23T15:18:26+04:00"
+            }
+          }
+        ]
+      }
+    },
+    "GET /tenants/{tenantId}/repositories/{repositoryId}/wiki/pages (no wiki yet → 404)": {
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Not Found",
+          "requestId": "329ce16c-3583-40db-b4f0-eca3d2865947"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/role-assignments": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "351651ab-1a76-447e-8f08-a05169e0e6f0",
+            "roleKey": "organization.admin",
+            "scope": "ORGANIZATION",
+            "principalType": "user",
+            "principalId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+            "teamId": null,
+            "repositoryId": null,
+            "createdAt": "2026-11-23T11:18:24.668Z"
+          },
+          {
+            "id": "c0cb0315-1e21-4f24-b633-3e945503915d",
+            "roleKey": "tenant.owner",
+            "scope": "TENANT",
+            "principalType": "user",
+            "principalId": "60441c1d-6859-43a6-8087-6279ba77405d",
+            "organizationId": null,
+            "teamId": null,
+            "repositoryId": null,
+            "createdAt": "2026-11-23T11:18:24.668Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/rules/coverage": {
+      "status": 200,
+      "response": {
+        "catalogVersion": "19.2",
+        "totalRules": 2,
+        "tactics": [
+          {
+            "id": "TA0043",
+            "shortName": "reconnaissance",
+            "name": "Reconnaissance",
+            "covered": 0,
+            "total": 12,
+            "techniques": [
+              {
+                "id": "T1589",
+                "name": "Gather Victim Identity Information",
+                "rules": 0,
+                "subTechniqueRules": 0
+              },
+              {
+                "id": "T1590",
+                "name": "Gather Victim Network Information",
+                "rules": 0,
+                "subTechniqueRules": 0
+              }
+            ]
+          },
+          {
+            "id": "TA0042",
+            "shortName": "resource-development",
+            "name": "Resource Development",
+            "covered": 0,
+            "total": 9,
+            "techniques": [
+              {
+                "id": "T1583",
+                "name": "Acquire Infrastructure",
+                "rules": 0,
+                "subTechniqueRules": 0
+              },
+              {
+                "id": "T1584",
+                "name": "Compromise Infrastructure",
+                "rules": 0,
+                "subTechniqueRules": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "GET /tenants/{tenantId}/rules/search?q=lsass": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "5c19f1fb-6c70-4280-a096-2f2bf11c8895",
+            "ruleUid": "3f0c2a10-5d4b-4e8f-9a61-0c1d2e3f4a5b",
+            "name": "LSASS memory access",
+            "severity": "HIGH",
+            "status": "STABLE",
+            "queryLanguage": "xql",
+            "path": "rules/windows/lsass.yml",
+            "tactics": [
+              "TA0006"
+            ],
+            "techniques": [
+              "T1003.001"
+            ],
+            "validationStatus": "VALID",
+            "repository": {
+              "id": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+              "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+              "fullName": "ex-c6443b/detections",
+              "visibility": "PRIVATE"
+            }
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "GET /tenants/{tenantId}/scim-tokens": {
+      "status": 200,
+      "response": {
+        "items": []
+      }
+    },
+    "GET /tenants/{tenantId}/security-policy": {
+      "status": 200,
+      "response": {
+        "requireMfa": false,
+        "acceptedAcr": [],
+        "version": 0
+      }
+    },
+    "GET /tenants/{tenantId}/service-accounts": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "261757e8-8ca3-4682-b736-8be43711f8cf",
+            "userId": "c8cb018e-d8ef-484b-bf45-c9cdd08c9ae5",
+            "username": "svc-a9d0e81331420a0f",
+            "name": "ci-pipeline",
+            "description": "CI deploys",
+            "status": "ACTIVE",
+            "createdAt": "2026-11-23T11:18:25.374Z",
+            "updatedAt": "2026-11-23T11:18:25.374Z"
+          }
+        ]
+      }
+    },
+    "GET /tenants/{tenantId}/service-accounts/{serviceAccountId}/api-keys": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "ece3d9c6-5049-4e0e-b4e5-2cbf57136a4a",
+            "name": "ci",
+            "displayPrefix": "sep_key_<shown-once>",
+            "status": "ACTIVE",
+            "expiresAt": "2027-02-21T11:18:25.429Z",
+            "lastUsedAt": null,
+            "revokedAt": null,
+            "rotatedFromId": null,
+            "createdAt": "2026-11-23T11:18:25.430Z"
+          }
+        ]
+      }
+    },
+    "GET /tenants/{tenantId}/sso-connection (none configured → 404)": {
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "No SSO connection",
+          "requestId": "08f2880a-49d0-41b8-aca7-84de08c21ab5"
+        }
+      }
+    },
+    "GET /tenants/{tenantId}/subscription": {
+      "status": 200,
+      "response": {
+        "subscription": {
+          "id": "15ef3b24-c49d-48b1-9402-5178beacd6c9",
+          "plan": {
+            "key": "team",
+            "name": "Team"
+          },
+          "status": "TRIALING",
+          "provider": "manual",
+          "currentPeriodStart": "2026-11-23T11:18:24.668Z",
+          "currentPeriodEnd": "2026-12-07T11:18:24.668Z",
+          "trialEndsAt": "2026-12-07T11:18:24.668Z",
+          "pastDueSince": null,
+          "cancelAtPeriodEnd": false,
+          "requestedPlan": null,
+          "version": 1
+        },
+        "effectivePlan": {
+          "key": "team",
+          "name": "Team",
+          "fallback": false
+        },
+        "entitlements": {
+          "seats.max": 50,
+          "repositories.private.max": 200,
+          "conversions.monthly": 10000,
+          "api.requests.monthly": 2000000,
+          "storage.bytes": 53687091200,
+          "integrations.max": 20,
+          "connectors.max": 10,
+          "audit.retention_days": 365,
+          "sso.enterprise": 0,
+          "identity.scim": 0,
+          "security.mfa_enforcement": 1,
+          "git.dedicated_instance": 0,
+          "deployments.advanced": 1,
+          "api.service_accounts": 20
+        },
+        "overrides": {},
+        "provider": "signed-webhook"
+      }
+    },
+    "GET /tenants/{tenantId}/usage": {
+      "status": 200,
+      "response": {
+        "periodStart": "2026-11-01T00:00:00.000Z",
+        "items": [
+          {
+            "key": "seats.max",
+            "description": "Active human members",
+            "unit": "count",
+            "limit": 50,
+            "used": 2
+          },
+          {
+            "key": "repositories.private.max",
+            "description": "Private and internal repositories",
+            "unit": "count",
+            "limit": 200,
+            "used": 0
+          }
+        ]
+      }
+    },
+    "GET /users/by-username/{username}": {
+      "status": 200,
+      "response": {
+        "username": "exowner-f25a5fe9",
+        "displayName": "exowner Test",
+        "joinedAt": "2026-11-23T11:18:24.517Z",
+        "publicRepositories": 0
+      }
+    },
+    "GET /users/by-username/{username}/contributions": {
+      "status": 200,
+      "response": {
+        "from": "2025-11-23",
+        "to": "2026-11-23",
+        "year": null,
+        "years": [
+          2026
+        ],
+        "total": 2,
+        "days": [
+          {
+            "date": "2026-11-23",
+            "count": 2
+          }
+        ],
+        "activity": [
+          {
+            "month": "2026-11",
+            "commits": [
+              {
+                "repository": {
+                  "owner": "ex-c6443b",
+                  "name": "detections"
+                },
+                "commits": 1
+              }
+            ],
+            "items": [
+              {
+                "kind": "repository_created",
+                "repository": {
+                  "owner": "ex-c6443b",
+                  "name": "detections"
+                },
+                "number": null,
+                "createdAt": "2026-11-23T11:18:26.056Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "GET /users/me": {
+      "status": 200,
+      "response": {
+        "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "username": "exowner-f25a5fe9",
+        "email": "exowner-f25a5fe9@example.test",
+        "displayName": "exowner Test",
+        "memberships": [
+          {
+            "tenant": {
+              "id": "35e91787-3d5f-429f-8e0d-a8d17e5cd234",
+              "slug": "exowner-f25a5fe9",
+              "name": "exowner Test",
+              "kind": "INDIVIDUAL",
+              "status": "ACTIVE",
+              "createdAt": "2026-11-23T11:18:24.518Z"
+            },
+            "roles": [
+              "tenant.owner"
+            ]
+          }
+        ]
+      }
+    },
+    "GET /users/me (no token → 401)": {
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Authentication required",
+          "requestId": "7caa00ed-6b34-4597-8151-1b27ed039f7c"
+        }
+      }
+    },
+    "GET /users/me/git-tokens": {
+      "status": 200,
+      "response": [
+        {
+          "id": "073f53cb-cf26-48a7-8ae8-c642e1dd66a8",
+          "name": "laptop",
+          "displayPrefix": "sep_git_<shown-once>",
+          "scopes": [
+            "git:read",
+            "git:write"
+          ],
+          "expiresAt": "2027-02-21T11:18:25.477Z",
+          "lastUsedAt": null,
+          "createdAt": "2026-11-23T11:18:25.478Z"
+        }
+      ]
+    },
+    "GET /users/me/notifications": {
+      "status": 200,
+      "response": {
+        "items": [],
+        "nextCursor": null
+      }
+    },
+    "GET /users/me/sessions": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": "dba34801-7532-be73-ca03-40e6dd6c65d3",
+            "ipAddress": "172.27.0.1",
+            "startedAt": "2026-11-23T11:18:24.000Z",
+            "lastAccessAt": "2026-11-23T11:18:24.000Z"
+          },
+          {
+            "id": "f194fb5a-a2b5-0dcd-1142-f9d216612478",
+            "ipAddress": "172.27.0.1",
+            "startedAt": "2026-11-23T11:18:24.000Z",
+            "lastAccessAt": "2026-11-23T11:18:24.000Z"
+          }
+        ],
+        "source": "idp"
+      }
+    },
+    "GET /users/me/ssh-keys": {
+      "status": 200,
+      "response": []
+    },
+    "GET /users/search?q={query}": {
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "username": "cowner-01c9d25c",
+            "displayName": "cowner Test"
+          },
+          {
+            "username": "cowner-1415098f",
+            "displayName": "cowner Test"
+          }
+        ],
+        "nextCursor": "eyJwIjoyfQ"
+      }
+    },
+    "PATCH /tenants/{tenantId}": {
+      "status": 200,
+      "request": {
+        "name": "Example SOC Team"
+      },
+      "response": {
+        "id": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+        "slug": "ex-c6443b",
+        "name": "Example SOC Team",
+        "kind": "TEAM",
+        "status": "ACTIVE",
+        "createdAt": "2026-11-23T11:18:24.666Z"
+      }
+    },
+    "POST /organizations": {
+      "status": 201,
+      "request": {
+        "slug": "ex-c6443b",
+        "name": "Example SOC"
+      },
+      "response": {
+        "tenant": {
+          "id": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+          "slug": "ex-c6443b",
+          "name": "Example SOC",
+          "kind": "TEAM",
+          "status": "ACTIVE",
+          "createdAt": "2026-11-23T11:18:24.666Z"
+        },
+        "organization": {
+          "id": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+          "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+          "slug": "ex-c6443b",
+          "name": "Example SOC",
+          "description": null,
+          "createdAt": "2026-11-23T11:18:24.667Z"
+        }
+      }
+    },
+    "POST /tenants/{tenantId}/members": {
+      "status": 201,
+      "request": {
+        "username": "exmember-85f965c5"
+      },
+      "response": {
+        "user": {
+          "id": "634285c3-f812-4b31-84ad-0de13598b399",
+          "username": "exmember-85f965c5",
+          "displayName": "exmember Test"
+        },
+        "status": "ACTIVE",
+        "roles": [
+          {
+            "id": "a9e1a464-7b0c-4e1e-b316-16082dc2877e",
+            "roleKey": "tenant.member",
+            "scope": "TENANT",
+            "principalType": "user",
+            "principalId": "634285c3-f812-4b31-84ad-0de13598b399",
+            "organizationId": null,
+            "teamId": null,
+            "repositoryId": null,
+            "createdAt": "2026-11-23T11:18:24.887Z"
+          }
+        ],
+        "joinedAt": "2026-11-23T11:18:24.886Z"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/connectors": {
+      "status": 201,
+      "request": {
+        "name": "dc1-agent",
+        "description": "Data centre 1"
+      },
+      "response": {
+        "id": "e1e8f009-c503-4229-8e63-bee2b6ed1fa3",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "name": "dc1-agent",
+        "description": "Data centre 1",
+        "status": "ACTIVE",
+        "health": "PENDING",
+        "lastSeenAt": null,
+        "healthChangedAt": null,
+        "createdAt": "2026-11-23T11:18:34.161Z",
+        "updatedAt": "2026-11-23T11:18:34.161Z"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/connectors/{connectorId}/enrollment-tokens": {
+      "status": 201,
+      "response": {
+        "id": "ec6853f1-1a6d-4b0e-84f2-0a6e5ff8ccee",
+        "token": "sep_cet_<shown-once>",
+        "displayPrefix": "sep_cet_<shown-once>",
+        "expiresAt": "2026-11-23T12:18:34.224Z",
+        "gatewayUrl": "https://localhost:18443"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/conversions": {
+      "status": 202,
+      "request": {
+        "sourceDialect": "splunk:spl",
+        "targetDialect": "cortex-xsiam:xql",
+        "query": "index=windows EventCode=4625 | stats count by user",
+        "mode": "strict"
+      },
+      "response": {
+        "id": "7fa095cc-7896-4cb6-89db-3805d5879a4e",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "sourceDialect": "splunk:spl",
+        "targetDialect": "cortex-xsiam:xql",
+        "mode": "strict",
+        "status": "QUEUED",
+        "source": {
+          "type": "query"
+        },
+        "sourceQuery": "index=windows EventCode=4625 | stats count by user",
+        "fieldMappingSetId": null,
+        "options": {
+          "xqlCaseSensitive": null
+        },
+        "errorCode": null,
+        "createdByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "createdAt": "2026-11-23T11:18:33.494Z",
+        "startedAt": null,
+        "completedAt": null,
+        "result": null
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/conversions (kql → spl, default strict)": {
+      "status": 202,
+      "request": {
+        "sourceDialect": "microsoft-sentinel:kql",
+        "targetDialect": "splunk:spl",
+        "query": "DeviceProcessEvents\n| where FileName =~ \"powershell.exe\" and ProcessCommandLine contains \"-enc\""
+      },
+      "response": {
+        "id": "792dad72-3e97-459e-90b8-07770d658035",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "sourceDialect": "microsoft-sentinel:kql",
+        "targetDialect": "splunk:spl",
+        "mode": "strict",
+        "status": "QUEUED",
+        "source": {
+          "type": "query"
+        },
+        "sourceQuery": "DeviceProcessEvents\n| where FileName =~ \"powershell.exe\" and ProcessCommandLine contains \"-enc\"",
+        "fieldMappingSetId": null,
+        "options": {
+          "xqlCaseSensitive": null
+        },
+        "errorCode": null,
+        "createdByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "createdAt": "2026-11-23T11:18:33.581Z",
+        "startedAt": null,
+        "completedAt": null,
+        "result": null
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/conversions/validate-query": {
+      "status": 200,
+      "request": {
+        "dialect": "splunk:spl",
+        "query": "index=windows | stats count"
+      },
+      "response": {
+        "dialect": "splunk:spl",
+        "valid": true,
+        "diagnostics": []
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/deployments": {
+      "status": 202,
+      "request": {
+        "integrationId": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "repositoryId": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+        "ruleId": "3c7b2ca0-853b-4895-bebb-e82e5ee7d55b"
+      },
+      "response": {
+        "id": "00be9af4-3f7b-4c27-9e89-cbca1639c3fc",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "integrationId": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "action": "DEPLOY",
+        "operation": "deploy",
+        "status": "PENDING_APPROVAL",
+        "environment": "PRODUCTION",
+        "executionMode": "DIRECT",
+        "rule": {
+          "repositoryId": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+          "ruleId": "3c7b2ca0-853b-4895-bebb-e82e5ee7d55b",
+          "uid": "7c9e2f41-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+          "name": "Many failed logons",
+          "severity": "MEDIUM",
+          "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+          "blobSha": "c4da5022c6cf577a062cc197bb1c4389911a614e",
+          "dialect": "splunk:spl",
+          "query": "index=windows EventCode=4625 | stats count by user | where count > 20\n"
+        },
+        "rollbackOfId": null,
+        "requiredApprovals": 1,
+        "allowSelfApproval": false,
+        "approvals": [],
+        "requestedByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "externalId": null,
+        "errorCode": null,
+        "attempts": 0,
+        "createdAt": "2026-11-23T11:18:33.976Z",
+        "approvedAt": null,
+        "startedAt": null,
+        "completedAt": null
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/deployments (XQL rule to Splunk → 422)": {
+      "status": 422,
+      "request": {
+        "integrationId": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "repositoryId": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+        "ruleId": "5c19f1fb-6c70-4280-a096-2f2bf11c8895"
+      },
+      "response": {
+        "error": {
+          "code": "RULE_NOT_DEPLOYABLE",
+          "message": "The target accepts splunk:spl rules; convert the rule (Phase 4), commit it and deploy the committed rule",
+          "requestId": "e54316c9-5128-424d-beff-7ddef0307c7b"
+        }
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/deployments/{deploymentId}/approve (author — rejected)": {
+      "status": 403,
+      "request": {
+        "comment": "self-approval attempt"
+      },
+      "response": {
+        "error": {
+          "code": "APPROVAL_NOT_ALLOWED",
+          "message": "The requester cannot approve their own deployment",
+          "requestId": "352ae275-e3c3-49a4-9580-59400fe905ea"
+        }
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/integrations": {
+      "status": 201,
+      "request": {
+        "name": "Splunk production",
+        "provider": "splunk",
+        "environment": "PRODUCTION",
+        "executionMode": "DIRECT",
+        "config": {
+          "baseUrl": "http://fake-siem:8088",
+          "app": "search"
+        }
+      },
+      "response": {
+        "id": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "name": "Splunk production",
+        "provider": "splunk",
+        "environment": "PRODUCTION",
+        "executionMode": "DIRECT",
+        "connectorId": null,
+        "config": {
+          "app": "search",
+          "owner": "nobody",
+          "baseUrl": "http://fake-siem:8088",
+          "latestTime": "now",
+          "cronSchedule": "*/15 * * * *",
+          "earliestTime": "-20m"
+        },
+        "status": "ACTIVE",
+        "health": "UNKNOWN",
+        "healthCheckedAt": null,
+        "capabilities": [
+          "rule.read",
+          "rule.create"
+        ],
+        "credential": null,
+        "version": 1,
+        "createdAt": "2026-11-23T11:18:33.760Z",
+        "updatedAt": "2026-11-23T11:18:33.760Z"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/integrations/{integrationId}/health-check": {
+      "status": 202,
+      "response": {
+        "integrationId": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "queued": true,
+        "connectorJobId": null
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/repositories": {
+      "status": 201,
+      "request": {
+        "name": "detections",
+        "description": "Production detections"
+      },
+      "response": {
+        "id": "d91f2ffb-1f35-438c-b4bc-251e47ad1ba2",
+        "tenantId": "4bc57869-90c1-4c0a-8b9c-b844d46da036",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "owner": "ex-c6443b",
+        "name": "detections",
+        "fullName": "ex-c6443b/detections",
+        "description": "Production detections",
+        "visibility": "PRIVATE",
+        "status": "ACTIVE",
+        "defaultBranch": "main",
+        "forkedFromId": null,
+        "cloneUrls": {
+          "https": "http://localhost:13000/git/ex-c6443b/detections.git",
+          "ssh": "ssh://git@localhost:12222/ex-c6443b/detections.git"
+        },
+        "createdAt": "2026-11-23T11:18:26.053Z",
+        "updatedAt": "2026-11-23T11:18:26.053Z"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/repositories (invalid → 400)": {
+      "status": 400,
+      "request": {
+        "name": "../bad name"
+      },
+      "response": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Request validation failed",
+          "requestId": "f7c1bd06-b41d-44f2-8fc8-e9780134dbd1",
+          "details": [
+            {
+              "message": "name is not a valid repository name"
+            }
+          ]
+        }
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/teams": {
+      "status": 201,
+      "request": {
+        "slug": "detection",
+        "name": "Detection engineering"
+      },
+      "response": {
+        "id": "0d66d6b7-5925-450e-94ed-9a54adc0318e",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "slug": "detection",
+        "name": "Detection engineering",
+        "description": null,
+        "createdAt": "2026-11-23T11:18:24.984Z"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/teams/{teamId}/members": {
+      "status": 201,
+      "request": {
+        "username": "exmember-85f965c5"
+      },
+      "response": {
+        "user": {
+          "id": "634285c3-f812-4b31-84ad-0de13598b399",
+          "username": "exmember-85f965c5",
+          "displayName": "exmember Test"
+        },
+        "addedAt": "2026-11-23T11:18:25.061Z"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/webhooks": {
+      "status": 201,
+      "request": {
+        "url": "http://fake-siem:8088/webhooks/example",
+        "events": [
+          "deployment.succeeded",
+          "conversion.completed"
+        ]
+      },
+      "response": {
+        "id": "7b36a9c3-a3c5-4569-96c8-e9434a957e80",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "url": "http://fake-siem:8088/webhooks/example",
+        "description": null,
+        "events": [
+          "deployment.succeeded",
+          "conversion.completed"
+        ],
+        "status": "ACTIVE",
+        "disabledReason": null,
+        "consecutiveFailures": 0,
+        "version": 1,
+        "createdAt": "2026-11-23T11:18:34.311Z",
+        "updatedAt": "2026-11-23T11:18:34.311Z",
+        "secret": "whsec_<shown-once>"
+      }
+    },
+    "POST /tenants/{tenantId}/organizations/{organizationId}/webhooks/{webhookId}/ping": {
+      "status": 202,
+      "response": {
+        "eventId": "db401a1b-50b8-4ab4-bc51-e7255f81e492"
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/branches": {
+      "status": 201,
+      "request": {
+        "name": "feature/tuning",
+        "from": "main"
+      },
+      "response": {
+        "name": "feature/tuning",
+        "protected": false,
+        "commitSha": "8c418a8bff765871cbfea9b5703745a5d8e66f8d",
+        "commitMessage": "Add LSASS detection"
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/contents": {
+      "status": 201,
+      "request": {
+        "branch": "main",
+        "newBranch": "web-upload",
+        "message": "Add notes via upload",
+        "files": [
+          {
+            "path": "docs/notes.md",
+            "content": "IyBOb3Rlcwo="
+          }
+        ]
+      },
+      "response": {
+        "commitSha": "6414255dcff0c806cca028c312337623e3735ea5",
+        "branch": "web-upload",
+        "paths": [
+          "docs/notes.md"
+        ]
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/issues": {
+      "status": 201,
+      "request": {
+        "title": "False positives from EDR scanner",
+        "body": "Tune exclusions."
+      },
+      "response": {
+        "number": 2,
+        "title": "False positives from EDR scanner",
+        "body": "Tune exclusions.",
+        "state": "open",
+        "author": {
+          "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+          "username": "exowner-f25a5fe9"
+        },
+        "comments": 0,
+        "createdAt": "2026-11-23T11:18:32Z",
+        "updatedAt": "2026-11-23T11:18:32Z",
+        "closedAt": null
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/issues/{number}/comments": {
+      "status": 201,
+      "request": {
+        "body": "Working on it."
+      },
+      "response": {
+        "id": 138,
+        "body": "Working on it.",
+        "author": {
+          "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+          "username": "exowner-f25a5fe9"
+        },
+        "createdAt": "2026-11-23T11:18:32Z"
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/labels": {
+      "status": 201,
+      "request": {
+        "name": "tuning",
+        "color": "#0e8a16"
+      },
+      "response": {
+        "id": 25,
+        "name": "tuning",
+        "color": "#0e8a16",
+        "description": ""
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/pulls": {
+      "status": 201,
+      "request": {
+        "title": "Raise LSASS severity",
+        "head": "feature/tuning-2",
+        "base": "main",
+        "body": "Seen in the wild."
+      },
+      "response": {
+        "number": 1,
+        "title": "Raise LSASS severity",
+        "body": "Seen in the wild.",
+        "state": "open",
+        "author": {
+          "id": "60441c1d-6859-43a6-8087-6279ba77405d",
+          "username": "exowner-f25a5fe9"
+        },
+        "head": "feature/tuning-2",
+        "headSha": "f3422a537a94bb49f15c8ef338467b349b3aaeb1",
+        "base": "main",
+        "mergeable": true,
+        "mergeCommitSha": null,
+        "mergedBy": null,
+        "mergedAt": null,
+        "createdAt": "2026-11-23T11:18:32Z",
+        "updatedAt": "2026-11-23T11:18:32Z"
+      }
+    },
+    "POST /tenants/{tenantId}/repositories/{repositoryId}/rules/validate": {
+      "status": 200,
+      "request": {
+        "content": "schema: sep.detection/v1\nid: 5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d\nname: LSASS memory access\ndescription: Handle requests to lsass.exe by unusual processes\nauthor: SOC\nseverity: high\nstatus: stable\nquery:\n  language: xql\n  dialect: cortex-xsiam:xql\n  text: |\n    dataset = xdr_data\n    | filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\"\nplatforms: [cortex-xsiam]\nmitre:\n  techniques: [T1003.001]\ntelemetry: [process_access]\ndata_sources: [Cortex XDR Agent]\nfalse_positives: [EDR scanners]\nreferences: [https://attack.mitre.org/techniques/T1003/001/]\n"
+      },
+      "response": {
+        "kind": "rule",
+        "validationStatus": "VALID",
+        "issues": [],
+        "rule": {
+          "uid": "5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+          "format": "sep.detection/v1",
+          "name": "LSASS memory access",
+          "description": "Handle requests to lsass.exe by unusual processes",
+          "author": "SOC",
+          "severity": "high",
+          "category": null,
+          "status": "stable",
+          "query": {
+            "language": "xql",
+            "dialect": "cortex-xsiam:xql",
+            "text": "dataset = xdr_data\n| filter event_type = ENUM.PROCESS and action_process_image_name = \"lsass.exe\"\n"
+          },
+          "platforms": [
+            "cortex-xsiam"
+          ],
+          "tactics": [
+            "TA0006"
+          ],
+          "techniques": [
+            "T1003.001"
+          ],
+          "telemetry": [
+            "process_access"
+          ],
+          "dataSources": [
+            "Cortex XDR Agent"
+          ],
+          "falsePositives": [
+            "EDR scanners"
+          ],
+          "references": [
+            "https://attack.mitre.org/techniques/T1003/001/"
+          ],
+          "tags": []
+        }
+      }
+    },
+    "POST /tenants/{tenantId}/service-accounts": {
+      "status": 201,
+      "request": {
+        "name": "ci-pipeline",
+        "description": "CI deploys"
+      },
+      "response": {
+        "id": "261757e8-8ca3-4682-b736-8be43711f8cf",
+        "userId": "c8cb018e-d8ef-484b-bf45-c9cdd08c9ae5",
+        "username": "svc-a9d0e81331420a0f",
+        "name": "ci-pipeline",
+        "description": "CI deploys",
+        "status": "ACTIVE",
+        "createdAt": "2026-11-23T11:18:25.374Z",
+        "updatedAt": "2026-11-23T11:18:25.374Z"
+      }
+    },
+    "POST /tenants/{tenantId}/service-accounts/{serviceAccountId}/api-keys": {
+      "status": 201,
+      "request": {
+        "name": "ci",
+        "expiresInDays": 90
+      },
+      "response": {
+        "id": "ece3d9c6-5049-4e0e-b4e5-2cbf57136a4a",
+        "name": "ci",
+        "displayPrefix": "sep_key_<shown-once>",
+        "status": "ACTIVE",
+        "expiresAt": "2027-02-21T11:18:25.429Z",
+        "lastUsedAt": null,
+        "revokedAt": null,
+        "rotatedFromId": null,
+        "createdAt": "2026-11-23T11:18:25.430Z",
+        "key": "sep_key_<shown-once>"
+      }
+    },
+    "POST /users/me/git-tokens": {
+      "status": 201,
+      "request": {
+        "name": "laptop",
+        "scopes": [
+          "git:read",
+          "git:write"
+        ]
+      },
+      "response": {
+        "id": "073f53cb-cf26-48a7-8ae8-c642e1dd66a8",
+        "name": "laptop",
+        "displayPrefix": "sep_git_<shown-once>",
+        "scopes": [
+          "git:read",
+          "git:write"
+        ],
+        "expiresAt": "2027-02-21T11:18:25.477Z",
+        "lastUsedAt": null,
+        "createdAt": "2026-11-23T11:18:25.478Z",
+        "token": "sep_git_<shown-once>"
+      }
+    },
+    "PUT /tenants/{tenantId}/organizations/{organizationId}/deployment-policy": {
+      "status": 200,
+      "request": {
+        "productionApprovals": 1,
+        "nonProductionApprovals": 0
+      },
+      "response": {
+        "id": "e7d43928-76f0-4dc5-a82e-9b0f11eafcf4",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "productionApprovals": 1,
+        "nonProductionApprovals": 0,
+        "allowSelfApprovalNonProduction": false,
+        "allowWarningRules": false,
+        "deploymentsEnabled": true,
+        "version": 1,
+        "updatedByUserId": "60441c1d-6859-43a6-8087-6279ba77405d",
+        "updatedAt": "2026-11-23T11:18:33.923Z"
+      }
+    },
+    "PUT /tenants/{tenantId}/organizations/{organizationId}/integrations/{integrationId}/credential": {
+      "status": 200,
+      "request": {
+        "kind": "splunk_token",
+        "secret": "example-token-not-real"
+      },
+      "response": {
+        "id": "5cd1aab9-f5bc-46c9-962e-1acac2b3883a",
+        "organizationId": "35c01078-0924-44d8-bcb3-1531b0909ab6",
+        "name": "Splunk production",
+        "provider": "splunk",
+        "environment": "PRODUCTION",
+        "executionMode": "DIRECT",
+        "connectorId": null,
+        "config": {
+          "app": "search",
+          "owner": "nobody",
+          "baseUrl": "http://fake-siem:8088",
+          "latestTime": "now",
+          "cronSchedule": "*/15 * * * *",
+          "earliestTime": "-20m"
+        },
+        "status": "ACTIVE",
+        "health": "UNKNOWN",
+        "healthCheckedAt": null,
+        "capabilities": [
+          "rule.read",
+          "rule.create"
+        ],
+        "credential": {
+          "kind": "splunk_token",
+          "rotatedAt": "2026-11-23T11:18:33.816Z"
+        },
+        "version": 1,
+        "createdAt": "2026-11-23T11:18:33.760Z",
+        "updatedAt": "2026-11-23T11:18:33.816Z"
+      }
+    },
+    "PUT /tenants/{tenantId}/repositories/{repositoryId}/star": {
+      "status": 200,
+      "response": {
+        "starred": true
+      }
+    }
+  }
+}

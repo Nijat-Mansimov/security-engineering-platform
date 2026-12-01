@@ -1,0 +1,26 @@
+schema: sep.detection/v1
+id: 6c3a9a1e-0f5e-4a0e-9a57-5b2b6f0d2a11
+name: LSASS memory access by unusual process
+description: Detects processes opening a handle to lsass.exe with memory read rights.
+author: SOC Detection Engineering
+severity: high
+status: stable
+category: credential-access
+query:
+  language: xql
+  dialect: cortex-xsiam:xql
+  text: |
+    dataset = xdr_data
+    | filter event_type = ENUM.PROCESS and action_process_image_name = "lsass.exe"
+    | fields agent_hostname, actor_process_image_name, action_process_image_name
+platforms: [cortex-xsiam]
+mitre:
+  tactics: [TA0006]
+  techniques: [T1003.001]
+telemetry: [process_access]
+data_sources: [Cortex XDR Agent]
+false_positives:
+  - EDR and backup agents
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+tags: [credential-dumping]

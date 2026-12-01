@@ -1,0 +1,3 @@
+DeviceProcessEvents
+| where isnotempty(FileName) and FileName !~ "svchost.exe" and InitiatingProcessFileName !~ "services.exe"
+| project DeviceName, FileName

@@ -1,0 +1,1 @@
+tag=process tag=report process_name="powershell.exe" (process="*-enc *" OR process="*-EncodedCommand*")

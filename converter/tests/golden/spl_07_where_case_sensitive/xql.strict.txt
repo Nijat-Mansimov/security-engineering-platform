@@ -1,0 +1,4 @@
+config case_sensitive = true
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and (action_process_image_name = "PSEXESVC.exe" or action_process_image_command_line ~= "(?i)psexe(c|svc)\.exe") and actor_process_image_name = null
+| fields agent_hostname, action_process_image_command_line

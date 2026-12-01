@@ -1,0 +1,4 @@
+config case_sensitive = false
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and action_process_image_name != null and action_process_image_name != "svchost.exe" and (actor_process_image_name = null or actor_process_image_name != "services.exe")
+| fields agent_hostname, action_process_image_name

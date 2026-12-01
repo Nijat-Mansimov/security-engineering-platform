@@ -1,0 +1,6 @@
+config case_sensitive = false
+| config timeframe = 7d
+| dataset = xdr_data
+| filter event_type = PROCESS and event_sub_type = PROCESS_START and action_process_image_name = "certutil.exe" and action_process_image_command_line contains "urlcache"
+| dedup agent_hostname by desc _time
+| limit 20

@@ -1,0 +1,6 @@
+config case_sensitive = true
+| config timeframe = 7d
+| dataset = xdr_data
+| filter event_type = NETWORK and action_remote_port = 3389 and action_network_protocol = TCP
+| comp count() as _sep_rows by agent_hostname, action_remote_ip
+| fields - _sep_rows

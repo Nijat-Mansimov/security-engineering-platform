@@ -1,0 +1,57 @@
+{
+  "name": "security-engineering-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Security Engineering Platform \u2014 detection-engineering focused collaboration platform (monorepo)",
+  "license": "UNLICENSED",
+  "packageManager": "npm@11.13.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "packages/shared-types",
+    "packages/observability",
+    "packages/configuration",
+    "packages/crypto",
+    "packages/detection",
+    "packages/search",
+    "packages/api-contracts",
+    "packages/integration-sdk",
+    "packages/billing",
+    "database",
+    "packages/entitlements",
+    "integrations/forgejo",
+    "integrations/splunk",
+    "integrations/cortex-xsiam",
+    "integrations/catalog",
+    "apps/api",
+    "apps/worker"
+  ],
+  "scripts": {
+    "prisma:generate": "npm run prisma:generate -w @sep/database",
+    "build:packages": "npm run build -w @sep/shared-types -w @sep/observability -w @sep/configuration -w @sep/crypto -w @sep/detection -w @sep/search -w @sep/api-contracts -w @sep/database -w @sep/entitlements -w @sep/forgejo -w @sep/integration-sdk -w @sep/integration-splunk -w @sep/integration-cortex-xsiam -w @sep/integrations -w @sep/billing",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present && node --test scripts/backup/crypt.test.mjs",
+    "test:integration": "./scripts/smoke-test.sh",
+    "clean": "npm run clean --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/jest": "30.0.0",
+    "@types/node": "22.20.5",
+    "eslint": "9.39.5",
+    "jest": "30.5.2",
+    "prettier": "3.10.1",
+    "ts-jest": "29.4.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.73.0"
+  },
+  "overrides": {
+    "effect": "3.22.5",
+    "deepmerge-ts": "8.0.2"
+  }
+}

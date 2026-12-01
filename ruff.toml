@@ -1,0 +1,21 @@
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF", "ASYNC"]
+ignore = []
+
+[lint.per-file-ignores]
+# Tests use fixed, obviously fake secrets.
+"**/tests/**" = ["S101", "S105", "S106"]
+# The HTTP contract uses camelCase JSON field names.
+"apps/converter/src/sep_converter_service/api/**" = ["N815"]
+# Engine asserts are internal invariants used for type narrowing, never input validation
+# (all untrusted input is checked with explicit QueryError diagnostics).
+"converter/src/**" = ["S101"]
+
+[format]
+quote-style = "double"
+
+[lint.isort]
+known-first-party = ["sep_converter", "sep_converter_service"]

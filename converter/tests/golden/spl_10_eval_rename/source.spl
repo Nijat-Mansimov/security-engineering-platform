@@ -1,0 +1,1 @@
+tag=process tag=report process_name="powershell.exe" | eval cmd=lower(process), cmd_len=len(process) | where cmd_len > 1000 | rename dest AS host | fields - cmd

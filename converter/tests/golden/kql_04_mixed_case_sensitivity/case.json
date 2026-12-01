@@ -1,0 +1,40 @@
+{
+  "description": "Mixed case-sensitive and case-insensitive tests (XQL uses lowercase())",
+  "source": "microsoft-sentinel:kql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    }
+  }
+}

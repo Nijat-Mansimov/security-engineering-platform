@@ -1,0 +1,22 @@
+# Accepted findings with justification. Each entry expires: CI fails again
+# afterwards, forcing an upgrade to nginx 1.30.7+ (released 2026-11-18; no
+# image older than our two-week dependency policy yet).
+vulnerabilities:
+  - id: CVE-2026-113425
+    statement: Mail proxy module is not configured (HTTP only).
+    expired_at: 2026-12-15
+  - id: CVE-2026-121810
+    statement: HTTP/3 (QUIC) is not enabled; the container listens with plain HTTP/1.1 on 8080.
+    expired_at: 2026-12-15
+  - id: CVE-2026-123007
+    statement: HTTP/2 is not enabled in the container (TLS and HTTP/2 terminate at the load balancer).
+    expired_at: 2026-12-15
+  - id: CVE-2026-123633
+    statement: HTTP/2 is not enabled in the container.
+    expired_at: 2026-12-15
+  - id: CVE-2026-118899
+    statement: TLS is not terminated by this nginx (no ssl listeners).
+    expired_at: 2026-12-15
+  - id: CVE-2026-123634
+    statement: The resolver directive is not used; upstream names resolve at start-up.
+    expired_at: 2026-12-15

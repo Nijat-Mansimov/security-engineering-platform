@@ -1,0 +1,46 @@
+{
+  "description": "Enum protocol value map and remote ports",
+  "source": "cortex-xsiam:xql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.lossy_mapping"
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      }
+    },
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true
+      }
+    }
+  }
+}

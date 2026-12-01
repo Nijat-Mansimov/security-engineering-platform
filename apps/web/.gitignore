@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+playwright-report
+test-results
+*.tsbuildinfo
+.DS_Store
+DEV_ACCOUNTS.local.md
+promo/out/

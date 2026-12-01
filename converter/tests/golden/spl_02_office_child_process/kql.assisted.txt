@@ -1,0 +1,3 @@
+DeviceProcessEvents
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe", "powerpnt.exe") and FileName in~ ("cmd.exe", "powershell.exe", "wscript.exe", "mshta.exe")
+| project TimeGenerated, DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine

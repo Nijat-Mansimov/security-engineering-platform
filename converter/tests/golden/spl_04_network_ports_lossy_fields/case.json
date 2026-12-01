@@ -1,0 +1,52 @@
+{
+  "description": "CIM network fields map to local/remote only approximately (lossy mapping)",
+  "source": "splunk:spl",
+  "expect": {
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.lossy_mapping"
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.lossy_mapping"
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "mapping.lossy_field"
+        ]
+      }
+    }
+  }
+}

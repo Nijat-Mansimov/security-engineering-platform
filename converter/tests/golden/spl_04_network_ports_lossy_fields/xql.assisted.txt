@@ -1,0 +1,4 @@
+config case_sensitive = false
+| dataset = xdr_data
+| filter event_type = NETWORK and action_remote_port in (4444, 1337) and action_network_protocol = TCP and (action_remote_ip = null or not action_remote_ip = "10.*")
+| fields action_local_ip, action_remote_ip, action_remote_port

@@ -1,0 +1,58 @@
+{
+  "description": "Aggregation with threshold and sort (default sort limit made explicit)",
+  "source": "splunk:spl",
+  "expect": {
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "spl.sort_default_limit"
+        ]
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "spl.sort_default_limit"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "spl.sort_default_limit"
+        ]
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "spl.sort_default_limit"
+        ]
+      },
+      "assisted": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "spl.sort_default_limit"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded",
+        "reviewRequired": false,
+        "roundtrip": true,
+        "codes": [
+          "spl.sort_default_limit"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+tag=process tag=report process_name="psexec.exe" | stats dc(dest) AS hosts, count AS runs BY user | search hosts>5

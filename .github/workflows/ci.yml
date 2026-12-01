@@ -1,0 +1,183 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node — lint, typecheck, build, test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run prisma:generate
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+
+  web:
+    name: Web — lint, typecheck, test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  python:
+    name: Python — lint, typecheck, test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e './converter[dev]' -e './apps/converter[dev]'
+      - run: ruff check converter apps/converter
+      - run: ruff format --check converter apps/converter
+      - run: mypy
+        working-directory: converter
+      - run: mypy
+        working-directory: apps/converter
+      - run: pytest -q converter apps/converter
+
+  go:
+    name: Go — connector agent (fmt, vet, test, vulncheck)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/connector-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+  security:
+    name: Security — secrets & dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.0 \
+            detect --source /repo --redact --no-banner --config /repo/.gitleaks.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: npm audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: pip-audit
+        run: |
+          pip install pip-audit
+          pip install ./converter ./apps/converter
+          pip-audit --skip-editable
+
+  integration:
+    name: Integration — Docker Compose stack
+    runs-on: ubuntu-24.04
+    needs: [node, python, go]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install workspace packages (used by isolation tests)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run prisma:generate
+          npm run build:packages
+      - name: Generate ephemeral secrets
+        run: ./scripts/generate-env.sh
+      - name: Build and start stack
+        run: docker compose up -d --build --wait --wait-timeout 420 api worker converter connector-gateway keycloak forgejo opensearch
+      - name: Integration, isolation and security-sweep tests
+        run: ./scripts/smoke-test.sh
+      - name: Image and repository scan (Trivy, HIGH/CRITICAL fail)
+        run: |
+          docker compose --profile connector build connector-agent
+          make scan
+      - name: SBOMs (CycloneDX)
+        run: make sbom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom/
+      - name: DAST (OWASP ZAP API scan; High alerts fail)
+        run: make dast
+      - name: Disaster-recovery drill (backup -> destroy -> restore -> compare)
+        run: DRILL_CONFIRM=destroy-local-data make dr-drill
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: tests/security/reports/
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
+
+  terraform:
+    name: Terraform — fmt, validate, misconfiguration scan
+    runs-on: ubuntu-24.04
+    container: hashicorp/terraform:1.16.7
+    defaults:
+      run:
+        working-directory: infrastructure/terraform/aws
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  terraform-scan:
+    name: Terraform — Trivy misconfiguration
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD/infrastructure/terraform/aws":/tf:ro aquasec/trivy:0.76.2 config --severity HIGH,CRITICAL --exit-code 1 /tf

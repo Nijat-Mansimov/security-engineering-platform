@@ -1,0 +1,19 @@
+title: Suspicious Encoded PowerShell Command Line
+id: 3b6ab547-8ec2-4991-b9d2-2b06702a48d7
+status: test
+description: Detects PowerShell started with an encoded command.
+author: SOC Detection Engineering
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains: ' -enc '
+  condition: selection
+falsepositives:
+  - Administrative scripts

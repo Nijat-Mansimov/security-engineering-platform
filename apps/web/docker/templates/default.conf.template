@@ -1,0 +1,56 @@
+# Same-origin deployment: the SPA, /api and /git are served from one origin
+# (the backend sends no CORS headers by design).
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+  client_max_body_size 50m;
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' __SEP_OIDC_ORIGIN__; frame-src __SEP_OIDC_ORIGIN__; frame-ancestors 'none'; base-uri 'self'; form-action 'self' __SEP_OIDC_ORIGIN__" always;
+
+  location = /healthz { access_log off; return 200 "ok\n"; }
+
+  # Runtime config lives outside the read-only web root; served with root (no alias).
+  location = /config.js {
+    root /tmp/sep-runtime;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options "nosniff" always;
+  }
+
+  location /api/ {
+    proxy_pass ${SEP_BACKEND_URL};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+  }
+
+  location /git/ {
+    proxy_pass ${SEP_BACKEND_URL};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_request_buffering off;
+    proxy_buffering off;
+    proxy_read_timeout 300s;
+  }
+
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
+  location / {
+    add_header Cache-Control "no-cache" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' __SEP_OIDC_ORIGIN__; frame-src __SEP_OIDC_ORIGIN__; frame-ancestors 'none'; base-uri 'self'; form-action 'self' __SEP_OIDC_ORIGIN__" always;
+    try_files $uri /index.html;
+  }
+}

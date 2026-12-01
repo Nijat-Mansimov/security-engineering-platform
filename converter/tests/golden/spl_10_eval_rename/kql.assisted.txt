@@ -1,0 +1,6 @@
+DeviceProcessEvents
+| where FileName =~ "powershell.exe"
+| extend cmd = tolower(ProcessCommandLine), cmd_len = strlen(ProcessCommandLine)
+| where cmd_len > 1000
+| project-rename host = DeviceName
+| project-away cmd

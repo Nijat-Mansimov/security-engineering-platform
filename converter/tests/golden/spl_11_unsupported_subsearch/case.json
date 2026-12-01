@@ -1,0 +1,40 @@
+{
+  "description": "Subsearches are not supported",
+  "source": "splunk:spl",
+  "expect": {
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.spl.subsearch"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.spl.subsearch"
+      },
+      "best_effort": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.spl.subsearch"
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.spl.subsearch"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.spl.subsearch"
+      },
+      "best_effort": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.spl.subsearch"
+      }
+    }
+  }
+}

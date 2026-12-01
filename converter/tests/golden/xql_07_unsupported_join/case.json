@@ -1,0 +1,40 @@
+{
+  "description": "join is not supported",
+  "source": "cortex-xsiam:xql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.xql.stage"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.xql.stage"
+      },
+      "best_effort": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.xql.stage"
+      }
+    },
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.xql.stage"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.xql.stage"
+      },
+      "best_effort": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.xql.stage"
+      }
+    }
+  }
+}

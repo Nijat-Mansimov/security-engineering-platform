@@ -1,0 +1,58 @@
+{
+  "description": "No case_sensitive config: strict refuses to guess, other modes report the assumption",
+  "source": "cortex-xsiam:xql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.case_sensitivity_unknown",
+        "codes": [
+          "xql.case_sensitivity_assumed"
+        ]
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "xql.case_sensitivity_assumed"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "xql.case_sensitivity_assumed"
+        ]
+      }
+    },
+    "microsoft-sentinel:kql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "strict.case_sensitivity_unknown",
+        "codes": [
+          "xql.case_sensitivity_assumed"
+        ]
+      },
+      "assisted": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "xql.case_sensitivity_assumed"
+        ]
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": true,
+        "codes": [
+          "xql.case_sensitivity_assumed"
+        ]
+      }
+    }
+  }
+}

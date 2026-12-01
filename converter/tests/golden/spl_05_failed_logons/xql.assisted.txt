@@ -1,0 +1,5 @@
+config case_sensitive = true
+| dataset = microsoft_windows_raw
+| filter event_id = 4625
+| comp count() as failures by TargetUserName, IpAddress
+| filter failures > 20

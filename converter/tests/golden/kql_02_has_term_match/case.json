@@ -1,0 +1,46 @@
+{
+  "description": "'has' (term match) has no exact equivalent: strict fails, best-effort approximates",
+  "source": "microsoft-sentinel:kql",
+  "expect": {
+    "splunk:spl": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.semantics.term_match"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.semantics.term_match"
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": false,
+        "codes": [
+          "semantics.term_match"
+        ]
+      }
+    },
+    "cortex-xsiam:xql": {
+      "strict": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.semantics.term_match"
+      },
+      "assisted": {
+        "status": "failed",
+        "reviewRequired": true,
+        "error": "unsupported.semantics.term_match"
+      },
+      "best_effort": {
+        "status": "succeeded_with_warnings",
+        "reviewRequired": true,
+        "roundtrip": false,
+        "codes": [
+          "semantics.term_match"
+        ]
+      }
+    }
+  }
+}

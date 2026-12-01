@@ -1,0 +1,154 @@
+{
+  "$id": "https://schemas.sep.example/sep.detection/v1.json",
+  "title": "sep.detection/v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "sep.detection/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 10000
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["informational", "low", "medium", "high", "critical"]
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "status": {
+      "default": "experimental",
+      "type": "string",
+      "enum": ["experimental", "test", "stable", "deprecated"]
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": ["xql", "spl", "kql", "aql", "sigma", "eql", "esql", "yara-l", "lucene", "sql"]
+        },
+        "dialect": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}:[a-z0-9][a-z0-9_-]{0,63}(?:@[A-Za-z0-9][A-Za-z0-9._-]{0,31})?$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100000
+        }
+      },
+      "required": ["language", "text"],
+      "additionalProperties": false
+    },
+    "platforms": {
+      "default": [],
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "mitre": {
+      "default": {
+        "tactics": [],
+        "techniques": []
+      },
+      "type": "object",
+      "properties": {
+        "tactics": {
+          "default": [],
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TA\\d{4}$"
+          }
+        },
+        "techniques": {
+          "default": [],
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^T\\d{4}(?:\\.\\d{3})?$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "telemetry": {
+      "default": [],
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "data_sources": {
+      "default": [],
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "false_positives": {
+      "default": [],
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "references": {
+      "default": [],
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 2000,
+        "format": "uri"
+      }
+    },
+    "tags": {
+      "default": [],
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    }
+  },
+  "required": ["schema", "id", "name", "severity", "query"],
+  "additionalProperties": false
+}

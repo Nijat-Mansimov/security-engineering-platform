@@ -1,0 +1,3 @@
+DeviceProcessEvents
+| where (FileName == "PSEXESVC.exe" or ProcessCommandLine matches regex @"(?i)psexe(c|svc)\.exe") and isempty(InitiatingProcessFileName)
+| project DeviceName, ProcessCommandLine

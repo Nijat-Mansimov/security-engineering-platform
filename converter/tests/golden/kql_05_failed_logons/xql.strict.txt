@@ -1,0 +1,5 @@
+config case_sensitive = true
+| dataset = microsoft_windows_raw
+| filter event_id = 4625 and LogonType in (3, 10)
+| comp count() as count_ by TargetUserName, IpAddress
+| filter count_ > 20

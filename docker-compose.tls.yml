@@ -1,0 +1,80 @@
+# TLS override (Phase 7): encrypted PostgreSQL and Redis connections and an
+# HTTPS API, with a local CA. Development verification of the production
+# transport settings — production uses managed certificates.
+#
+#   scripts/tls/generate-dev-certs.sh
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --wait api worker connector-gateway
+#
+# The platform roles (sep_app, sep_migrator) may ONLY connect over TLS
+# (hostssl); Forgejo and Keycloak keep their plaintext connections here.
+x-tls-client: &tls-client
+  DATABASE_URL: postgresql://sep_app:${SEP_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-sep}?schema=public&sslmode=require&sslaccept=strict&sslcert=/certs/ca.crt
+  REDIS_TLS: 'true'
+  REDIS_TLS_CA_FILE: /certs/ca.crt
+
+services:
+  postgres:
+    volumes:
+      - ./infrastructure/tls/dev:/certs-src:ro
+    command:
+      - sh
+      - -c
+      - |
+        install -d -o postgres -g postgres -m 700 /etc/pg-tls
+        install -o postgres -g postgres -m 600 /certs-src/postgres.key /etc/pg-tls/server.key
+        install -o postgres -g postgres -m 644 /certs-src/postgres.crt /etc/pg-tls/server.crt
+        cat > /etc/pg-tls/pg_hba.conf <<'HBA'
+        local   all            all                       trust
+        hostssl all            sep_app,sep_migrator  all scram-sha-256
+        host    all            sep_app,sep_migrator  all reject
+        host    all            all                   all scram-sha-256
+        HBA
+        chown postgres /etc/pg-tls/pg_hba.conf
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_min_protocol_version=TLSv1.2 \
+          -c ssl_cert_file=/etc/pg-tls/server.crt -c ssl_key_file=/etc/pg-tls/server.key \
+          -c hba_file=/etc/pg-tls/pg_hba.conf
+
+  redis:
+    volumes:
+      - ./infrastructure/tls/dev:/certs:ro
+    command:
+      - sh
+      - -c
+      - >-
+        exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory-policy noeviction
+        --port 0 --tls-port 6379 --tls-cert-file /certs/redis.crt --tls-key-file /certs/redis.key
+        --tls-ca-cert-file /certs/ca.crt --tls-auth-clients no --tls-protocols "TLSv1.2 TLSv1.3"
+    healthcheck:
+      test: ['CMD', 'redis-cli', '--tls', '--cacert', '/certs/ca.crt', 'ping']
+
+  migrate:
+    volumes:
+      - ./infrastructure/tls/dev/ca.crt:/certs/ca.crt:ro
+    environment:
+      DATABASE_URL: postgresql://sep_migrator:${SEP_MIGRATOR_PASSWORD}@postgres:5432/${POSTGRES_DB:-sep}?schema=public&sslmode=require&sslaccept=strict&sslcert=/certs/ca.crt
+
+  api:
+    volumes:
+      - ./infrastructure/tls/dev:/certs:ro
+    environment:
+      <<: *tls-client
+      TLS_CERT_FILE: /certs/api.crt
+      TLS_KEY_FILE: /certs/api.key
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('https').get({host:'127.0.0.1',port:3000,path:'/api/v1/health/live',ca:require('fs').readFileSync('/certs/ca.crt'),servername:'api'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+
+  worker:
+    volumes:
+      - ./infrastructure/tls/dev/ca.crt:/certs/ca.crt:ro
+    environment:
+      <<: *tls-client
+
+  connector-gateway:
+    volumes:
+      - ./infrastructure/tls/dev/ca.crt:/certs/ca.crt:ro
+    environment:
+      <<: *tls-client

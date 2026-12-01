@@ -1,0 +1,154 @@
+/*
+ * Cinematic marketing design (landing page + footer). Every colour comes from
+ * the SEP tokens in styles/index.css, so light and dark themes both work.
+ * Scope: elements inside `.cinematic`.
+ */
+.cinematic {
+  --glass-bg-1: color-mix(in srgb, var(--fg-default) 4%, transparent);
+  --glass-bg-2: color-mix(in srgb, var(--fg-default) 1%, transparent);
+  --glass-shadow: color-mix(in srgb, var(--bg-canvas) 50%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--fg-default) 10%, transparent);
+  --glass-inset-shadow: color-mix(in srgb, var(--bg-canvas) 80%, transparent);
+  --glass-border: color-mix(in srgb, var(--fg-default) 10%, transparent);
+  --glass-bg-1-hover: color-mix(in srgb, var(--brand) 14%, transparent);
+  --glass-bg-2-hover: color-mix(in srgb, var(--brand) 3%, transparent);
+  --glass-border-hover: color-mix(in srgb, var(--brand) 45%, transparent);
+  --glass-shadow-hover: color-mix(in srgb, var(--brand) 20%, transparent);
+  --glass-highlight-hover: color-mix(in srgb, var(--fg-default) 20%, transparent);
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes cine-breathe {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+}
+@keyframes cine-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes cine-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 0%, transparent);
+  }
+}
+
+.cinematic .animate-cine-breathe {
+  animation: cine-breathe 8s ease-in-out infinite alternate;
+}
+.cinematic .animate-cine-marquee {
+  animation: cine-marquee 40s linear infinite;
+}
+.cinematic .animate-cine-marquee-reverse {
+  animation: cine-marquee 48s linear infinite reverse;
+}
+.cinematic .animate-cine-pulse {
+  animation: cine-pulse 2s ease-in-out infinite;
+}
+
+.cine-grid {
+  background-size: 60px 60px;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent);
+}
+
+/* Brand teal + accent amber glow (the logo gradient). */
+.cine-aurora {
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--brand) 22%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 14%, transparent) 40%,
+    transparent 70%
+  );
+}
+
+/* Glass surface: pills, buttons and panels. */
+.cine-glass {
+  background: linear-gradient(145deg, var(--glass-bg-1) 0%, var(--glass-bg-2) 100%);
+  box-shadow:
+    0 10px 30px -10px var(--glass-shadow),
+    inset 0 1px 1px var(--glass-highlight),
+    inset 0 -1px 2px var(--glass-inset-shadow);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s,
+    box-shadow 0.4s,
+    color 0.2s;
+}
+a.cine-glass:hover,
+button.cine-glass:hover,
+a.cine-glass:focus-visible,
+button.cine-glass:focus-visible,
+.cine-glass-hover:hover {
+  background: linear-gradient(145deg, var(--glass-bg-1-hover) 0%, var(--glass-bg-2-hover) 100%);
+  border-color: var(--glass-border-hover);
+  box-shadow:
+    0 20px 40px -10px var(--glass-shadow-hover),
+    inset 0 1px 1px var(--glass-highlight-hover);
+  color: var(--fg-default);
+}
+.cine-glass-primary {
+  --glass-bg-1: color-mix(in srgb, var(--brand) 22%, transparent);
+  --glass-bg-2: color-mix(in srgb, var(--brand) 8%, transparent);
+  --glass-border: color-mix(in srgb, var(--brand) 50%, transparent);
+  --glass-bg-1-hover: color-mix(in srgb, var(--brand) 32%, transparent);
+  --glass-bg-2-hover: color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.cine-giant {
+  font-size: 30vw;
+  line-height: 0.75;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg-default) 6%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 16%, transparent) 0%, transparent 60%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.cine-text-glow {
+  background: linear-gradient(
+    180deg,
+    var(--fg-default) 0%,
+    color-mix(in srgb, var(--fg-default) 45%, transparent) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--brand) 18%, transparent));
+}
+.cine-text-brand {
+  background: linear-gradient(120deg, var(--brand) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic .animate-cine-breathe,
+  .cinematic .animate-cine-marquee,
+  .cinematic .animate-cine-marquee-reverse,
+  .cinematic .animate-cine-pulse {
+    animation: none;
+  }
+}

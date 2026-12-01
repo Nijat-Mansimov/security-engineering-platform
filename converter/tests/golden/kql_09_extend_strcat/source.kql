@@ -1,0 +1,5 @@
+DeviceProcessEvents
+| where FolderPath startswith_cs "C:\\Users\\" and FileName endswith ".scr"
+| extend Summary = strcat(DeviceName, ":", tolower(FileName))
+| project Summary, ProcessCommandLine
+| take 100

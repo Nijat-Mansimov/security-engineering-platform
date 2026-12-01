@@ -1,0 +1,1 @@
+source="XmlWinEventLog:Security" EventCode=4624 LogonType IN (2, 10) | stats count AS logons BY TargetUserName, dest | search logons>3

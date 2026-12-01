@@ -1,0 +1,1 @@
+tag=process tag=report earliest=-7d process_name="certutil.exe" process="*urlcache*" | dedup dest | head 20

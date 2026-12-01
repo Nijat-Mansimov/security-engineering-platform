@@ -1,0 +1,28 @@
+# OpenTelemetry Collector (ADR-0020): OTLP in, traces to Tempo. Attributes that
+# could carry tenant content are removed defensively.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  batch: {}
+  attributes/scrub:
+    actions:
+      - key: http.request.header.authorization
+        action: delete
+      - key: url.query
+        action: delete
+      - key: db.statement
+        action: delete
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [attributes/scrub, batch]
+      exporters: [otlp/tempo]

@@ -1,0 +1,4 @@
+SecurityEvent
+| where EventID == 4624 and LogonType in (2, 10)
+| summarize logons = count() by TargetUserName, Computer
+| where logons > 3

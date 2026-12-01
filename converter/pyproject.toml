@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sep-converter-engine"
+version = "0.2.0"
+description = "Query conversion engine (parsers, AST, IR, generators) for the Security Engineering Platform"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "mypy==2.4.1", "ruff==0.17.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sep_converter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]

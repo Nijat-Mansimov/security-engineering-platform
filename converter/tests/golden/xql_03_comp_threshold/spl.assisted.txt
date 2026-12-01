@@ -1,0 +1,1 @@
+tag=process tag=report earliest=-1d process_name="psexec.exe" | stats dc(dest) AS hosts, count AS runs BY actor_effective_username | search hosts>5 | sort 50 -hosts
